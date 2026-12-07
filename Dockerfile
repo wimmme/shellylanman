@@ -51,7 +51,7 @@ FROM scratch AS binary
 COPY --from=build /out/shellylanman /shellylanman
 
 # ── runtime ──────────────────────────────────────────────────────────────────
-FROM alpine:3.24
+FROM alpine:3.25
 # ca-certificates: HTTPS to Shelly's firmware index; tzdata: local times in logs and UI.
 RUN apk add --no-cache ca-certificates tzdata \
  && adduser -D -H -u 10001 shellylanman \
