@@ -113,7 +113,11 @@ var gen4 = map[string]entry{
 	"S4SW-0A1X1EUL": {"Shelly 1L G4", false, false}, "S4SW-0A2X4EUL": {"Shelly 2L G4", false, false},
 	"S4SN-0U61X": {"Presence G4", false, false}, "S4SN-0A24X": {"Shelly i4 G4", false, false},
 	"S0GW-0ABT001": {"LOQED Gateway", false, false}, // ShellyScanner 1.3.5: "Loqued Gateway", no modules
-	"S4SN-0071Z":   {"Shelly Flood S G4", true, false}, "S4SN-0071A": {"Shelly Flood G4", true, false},
+	// ShellyScanner 1.3.5 beta: listed with backup and restore, the LED strip and IR codes not shown.
+	"S4NL-0A12EUF": {"Shelly Nolu Floor", false, false}, "S4NL-0A11EUM": {"Shelly Nolu Mosaic", false, false},
+	"S4NL-0A11EUH": {"Shelly Nolu Hexo", false, false}, "S4NL-0A11EUT": {"Shelly Nolu Trigon", false, false},
+	"S4NL-0A11EUB": {"Shelly Nolu Bars", false, false}, "S4CC-0D1XX1WW1": {"Shelly IR Controller", false, false},
+	"S4SN-0071Z": {"Shelly Flood S G4", true, false}, "S4SN-0071A": {"Shelly Flood G4", true, false},
 }
 
 // Lookup identifies a device from its /shelly answer.

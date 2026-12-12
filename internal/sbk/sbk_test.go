@@ -339,3 +339,51 @@ func TestRestoreModbus(t *testing.T) {
 		}
 	}
 }
+
+// ShellyScanner 1.3.5: a restore also sets the UI data (not the hardware revision of the
+// backed-up unit) and RPC over UDP, when the backup has them.
+func TestRestoreSysUIDataAndRPCUDP(t *testing.T) {
+	ctx := context.Background()
+	for _, c := range []struct{ name, sys, want string }{
+		{"both", `{"device":{"name":"a"},"sntp":{"server":"s"},"debug":{},"ui_data":{"device_revision":"1-73","tf":24},"rpc_udp":{"dst_addr":"192.168.1.5:1010","listen_port":1011}}`,
+			`{"config":{"device":{"name":"a"},"sntp":{"server":"s"},"debug":{},"ui_data":{"tf":24},"rpc_udp":{"dst_addr":"192.168.1.5:1010","listen_port":1011}}}`},
+		{"off", `{"device":{},"sntp":{},"debug":{},"ui_data":{},"rpc_udp":{"dst_addr":null,"listen_port":null}}`,
+			`{"config":{"device":{},"sntp":{},"debug":{},"ui_data":{},"rpc_udp":{"dst_addr":null,"listen_port":null}}}`},
+		{"old backup", `{"device":{},"sntp":{},"debug":{}}`, `{"config":{"device":{},"sntp":{},"debug":{}}}`},
+	} {
+		s, d := plus1(t, nil)
+		var e errs
+		restoreCommonConfig(ctx, d, ojson.MustParse(`{"ble":{},"cloud":{"enable":false},"sys":`+c.sys+`}`), Answers{}, &e)
+		got := calls(s, "RPC Sys.SetConfig")
+		if len(got) != 1 || got[0] != "RPC Sys.SetConfig "+c.want {
+			t.Errorf("%s: %v\nwant %s", c.name, got, c.want)
+		}
+	}
+}
+
+// ShellyScanner 1.3.5 beta: the Nolu lights restore their inputs and LED strip, the IR Controller its IR settings.
+func TestRestoreNoluAndIR(t *testing.T) {
+	ctx := context.Background()
+	cfg := ojson.MustParse(`{"input:0":{"id":0,"name":"i0"},"input:1":{"id":1,"name":"i1"},"input:2":{"id":2,"name":"i2"},"ledstrip:0":{"id":0,"name":"strip","effects":"solid"},"ir":{"x":1}}`)
+	in := func(n string) string { return `RPC Input.SetConfig {"id":` + n + `,"config":{"name":"i` + n + `"}}` }
+	strip := `RPC LedStrip.SetConfig {"id":0,"config":{"name":"strip","effects":"solid"}}`
+	three := []string{in("0"), in("1"), in("2"), strip}
+	for id, want := range map[string][]string{
+		"S4NL-0A12EUF": {in("0"), strip},
+		"S4NL-0A11EUM": three, "S4NL-0A11EUH": three, "S4NL-0A11EUT": three, "S4NL-0A11EUB": three,
+		"S4CC-0D1XX1WW1": {`RPC IR.SetConfig {"config":{"x":1}}`},
+	} {
+		s, d := plus1(t, nil)
+		d.TypeID = id
+		m := g2Models(d)
+		if m == nil {
+			t.Errorf("%s: no restore", id)
+			continue
+		}
+		var e errs
+		m.restore(ctx, d, nil, nil, cfg, &e)
+		if got := calls(s, "RPC "); strings.Join(got, "\n") != strings.Join(want, "\n") {
+			t.Errorf("%s: %v\nwant %v", id, got, want)
+		}
+	}
+}

@@ -520,7 +520,7 @@ func restoreG2(ctx context.Context, d *Device, f Files, a Answers, e *errs) {
 	}
 }
 
-// restoreCommonConfig: BLE, Cloud, Modbus, Sys (device, sntp, debug), Matter,
+// restoreCommonConfig: BLE, Cloud, Modbus, Sys (device, sntp, debug, ui_data, rpc_udp), Matter,
 // Zigbee, MQTT — and Ethernet on Pro devices.
 func restoreCommonConfig(ctx context.Context, d *Device, config *ojson.Value, a Answers, e *errs) {
 	e.add(d.post(ctx, "BLE.SetConfig", ojson.Obj("config", config.Get("ble"))))
@@ -537,7 +537,17 @@ func restoreCommonConfig(ctx context.Context, d *Device, config *ojson.Value, a 
 	for _, k := range []string{"mac", "fw_id", "addon_type", "profile"} {
 		dev.Remove(k)
 	}
-	e.add(d.post(ctx, "Sys.SetConfig", ojson.Obj("config", ojson.Obj("device", dev, "sntp", sys.Get("sntp"), "debug", sys.Get("debug")))))
+	sysCfg := ojson.Obj("device", dev, "sntp", sys.Get("sntp"), "debug", sys.Get("debug"))
+	// ShellyScanner 1.3.5: the UI data, without the hardware revision of the backed-up unit, and RPC over UDP.
+	if u := sys.Get("ui_data"); u.Exists() {
+		u = u.Clone()
+		u.Remove("device_revision")
+		sysCfg.Set("ui_data", u)
+	}
+	if u := sys.Get("rpc_udp"); u.Exists() {
+		sysCfg.Set("rpc_udp", u)
+	}
+	e.add(d.post(ctx, "Sys.SetConfig", ojson.Obj("config", sysCfg)))
 	if m := config.Get("matter"); m.Exists() {
 		e.add(d.post(ctx, "Matter.SetConfig", ojson.Obj("config", m)))
 	}

@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Devices from ShellyScanner 1.3.5 beta: Shelly Nolu Floor, Mosaic, Hexo, Trigon and Bars (backup and restore with their
+  inputs and LED strip) and the Shelly IR Controller (backup; a restore sets its IR settings, not the learned codes).
+  Their LED strip and IR codes are not shown or controlled yet.
+
+### Fixed
+- Restoring a backup of a Gen2 or newer device also sets RPC over UDP (address and port) and the web interface's data,
+  as ShellyScanner 1.3.5 does; they were left out without a message.
+
 ## [1.3.0] - 2026-11-26
 
 A device with a wrong password is no longer kept locked, a check on the address for phones, and the new devices of

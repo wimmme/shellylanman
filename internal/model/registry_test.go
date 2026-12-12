@@ -28,6 +28,8 @@ func TestLookup(t *testing.T) {
 		{shelly.Info{Gen: 3, App: "XT1", Svc0Type: "other"}, "XT1", "XT1", false, false, true},
 		{shelly.Info{Gen: 4, App: "Mini1PMG4", Model: "S4SW-001P8EU"}, "S4SW-001P8EU", "Shelly Mini 1PM G4", false, false, true},
 		{shelly.Info{Gen: 4, Model: "S4SN-0071A"}, "S4SN-0071A", "Shelly Flood G4", true, false, true},
+		{shelly.Info{Gen: 4, App: "NoluFloor", Model: "S4NL-0A12EUF"}, "S4NL-0A12EUF", "Shelly Nolu Floor", false, false, true},
+		{shelly.Info{Gen: 4, App: "IRG4", Model: "S4CC-0D1XX1WW1"}, "S4CC-0D1XX1WW1", "Shelly IR Controller", false, false, true},
 		{shelly.Info{Gen: 4, Model: "S4XX"}, "S4XX", "Generic G4", false, false, false},
 	}
 	for _, c := range cases {
@@ -53,8 +55,8 @@ func TestRegistrySize(t *testing.T) {
 	}
 	n2 = len(names)
 	n3 := len(gen3) + len(xt1BySvc0)
-	if len(gen1) != 27 || n2 != 33 || n3 != 28 || len(gen4) != 17 {
-		t.Fatalf("registry sizes G1=%d G2=%d G3=%d G4=%d, want 27/33/28/17", len(gen1), n2, n3, len(gen4))
+	if len(gen1) != 27 || n2 != 33 || n3 != 28 || len(gen4) != 23 {
+		t.Fatalf("registry sizes G1=%d G2=%d G3=%d G4=%d, want 27/33/28/23", len(gen1), n2, n3, len(gen4))
 	}
 }
 

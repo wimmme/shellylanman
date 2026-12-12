@@ -138,6 +138,9 @@ func rgbw(i int) func(context.Context, *Device, *ojson.Value, *errs) {
 func cct(i int) func(context.Context, *Device, *ojson.Value, *errs) {
 	return setIndexed("CCT.SetConfig", "cct", i)
 }
+func ledstrip(ctx context.Context, d *Device, cfg *ojson.Value, e *errs) {
+	setIndexed("LedStrip.SetConfig", "ledstrip", 0)(ctx, d, cfg, e)
+}
 func inputs(n int) steps {
 	var s steps
 	for i := 0; i < n; i++ {
@@ -539,6 +542,12 @@ var g2Table = map[string]g2Model{
 	"S4EM-001PXCEU16": plain(steps{setIndexed("EM1.SetConfig", "em1", 0)}),
 	"S4PL-00416EU":    plain(steps{sw(0), sw(1), sw(2), sw(3), ui("POWERSTRIP_UI.SetConfig", "powerstrip_ui", false)}),
 	"S4SN-0U61X":      {restore: presenceRestore},
+	// Nolu: Floor has one input, the others three (ShellyNoluMosaic and its subclasses).
+	"S4NL-0A12EUF": plain(steps{input(0), ledstrip}), "S4NL-0A11EUM": plain(append(inputs(3), ledstrip)),
+	"S4NL-0A11EUH": plain(append(inputs(3), ledstrip)), "S4NL-0A11EUT": plain(append(inputs(3), ledstrip)),
+	"S4NL-0A11EUB": plain(append(inputs(3), ledstrip)),
+	// IR Controller: its settings only; the learned remotes and codes are in the backup but, as in 1.3.5 beta, not restored.
+	"S4CC-0D1XX1WW1": plain(steps{ui("IR.SetConfig", "ir", true)}),
 }
 
 // ---- Wall Display --------------------------------------------------------------------

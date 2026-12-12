@@ -847,3 +847,13 @@ features until 1.3.5 is released.
 | P34-1 | **Taken from ShellyScanner 1.3.5**: Shelly i4 Gen4 `S4SN-0A24X` (as the i4 G3: four inputs with their webhooks, Sensor Add-on, backup and restore; `ShellyI4G4`); LOQED Gateway `S0GW-0ABT001` listed without modules (`LoquedGateway`, named "Loqued Gateway" there); BLU model ids 0x18 KB, 0x20/0x21 Door/Window Mini/Outdoor ZB, 0x28 B2, 0x203A "Blu X", "Door/Window" spelling, and an unknown id takes the component's `attrs.model_idname` (`BTHomeDevice`); restore sets `Modbus.SetConfig {enable}` when the backup has it (`AbstractG2Device`). The 2PM on 24 V DC fix (missing `pf`/`voltage` as 0) was already so here; a test now says it | Wim: the small device things |
 | P34-2 | **Not taken (yet)**: an XT1 with an unknown service type becomes an unmanaged device in 1.3.5 (here still "XT1", with backup) — asked; the alternative-firmware panel, bulk Input mode / Power-on default, the "ask credentials" option, Select ghosts, the table filter — wait for the 1.3.5 release | A behaviour change, and alpha features |
 | P34-3 | **From shelly-mcp 0.1.3** (reference only, no code): `shelly_schedule_set` accepts the device's whole timespec grammar (5/6/7 fields, @ shorthands, @sunrise/@sunset with offset and days, @random — Shelly API docs) and refuses more than 5 calls | Wim |
+
+## 45. From ShellyScanner 1.3.5 beta: restore and Nolu (2026-12-12, Wim)
+
+`1.3.5_status` up to `21b9a3be` (2026-12-11, beta).
+
+| # | Decision | Why |
+|---|---|---|
+| P35-1 | **Restore sends `sys.ui_data` (without `device_revision`) and `sys.rpc_udp`** in the same `Sys.SetConfig`, when the backup has them (`AbstractG2Device.restoreCommonConfig`). RPC over UDP applies after a restart of the device (Shelly API docs) | Wim: a restore lost them without a message |
+| P35-2 | **Nolu Floor/Mosaic/Hexo/Trigon/Bars and the IR Controller** are known models. A known model can be restored, so their restore steps come with the names: inputs and `LedStrip.SetConfig`, `IR.SetConfig`. Learned IR codes are in the backup but not restored, as in 1.3.5 beta. No readings or control of the strip and the IR codes: no device or fixture | Wim: the names; a name alone would give a restore that silently does half |
+| P35-3 | **`Zigbee.SetConfig` stays in the restore**, though 1.3.5 comments it out (since `efd836f6`, 2026-10-26, no reason given) | Until the reason is known |
