@@ -14,6 +14,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Restoring a backup of a Gen2 or newer device also sets RPC over UDP (address and port) and the web interface's data,
   as ShellyScanner 1.3.5 does; they were left out without a message.
 
+### Changed
+- Charts: chartjs-plugin-zoom 3.0 (was 2.2), chart.js 4.6.2; `hammerjs` is no longer used and removed. Zooming and
+  panning work as before. The image is based on Alpine 3.25.
+
 ## [1.3.0] - 2026-11-26
 
 A device with a wrong password is no longer kept locked, a check on the address for phones, and the new devices of

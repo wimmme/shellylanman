@@ -199,10 +199,9 @@ Bundled into a separate file loaded only by the Charts page.
 
 | Package | Version | Licence | Copyright |
 |---|---|---|---|
-| `chart.js` | 4.6.1 | MIT | (c) 2014-2024 Chart.js Contributors |
-| `@kurkle/color` | 0.3.4 | MIT | (c) 2018-2024 Jukka Kurkela |
-| `chartjs-plugin-zoom` | 2.2.0 | MIT | (c) 2013-2021 chartjs-plugin-zoom contributors |
-| `hammerjs` | 2.0.8 | MIT | (C) 2011-2014 by Jorik Tangelder (Eight Media) |
+| `chart.js` | 4.6.2 | MIT | (c) 2014-2024 Chart.js Contributors |
+| `@kurkle/color` | 0.6.6 | MIT | (c) 2018-2024 Jukka Kurkela |
+| `chartjs-plugin-zoom` | 3.0.2 | MIT | (c) 2013-present chartjs-plugin-zoom contributors |
 
 Each under the MIT licence text quoted above for CodeMirror, with its own
 copyright line.
