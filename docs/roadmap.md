@@ -46,6 +46,16 @@ not covered. For devices on firmware 2.0 and newer:
   on all of them). ShellyLanMan shows the device's own flag as it is (Gen2+
   `sys.restart_required`; Gen1 only after ShellyLanMan's own changes). The flag of
   2026-10 was firmware 2.0.1's; item 4 is closed.
+- **2026-12-21, test plug (Plug S Gen3, 2.2.0), after GitHub issue #18:**
+  - With an own certificate and key (`Shelly.PutHTTPServerCert`/`Key`, mkcert, ECDSA P-256)
+    and a reboot, the device serves HTTPS on 443 (TLS 1.2) and plain HTTP keeps answering
+    `200`: no redirect while `enhanced_security` is off.
+  - With `enhanced_security: true` and a reboot, every plain HTTP request (GET `/shelly`,
+    POST `/rpc`, the WebSocket upgrade on `/rpc`) answers `307 Temporary Redirect` to the
+    same path on `https://`. HTTPS keeps serving the same certificate; authentication stays
+    off and `provision` stays `complete`.
+  - ShellyLanMan 1.3.0 then reports the device offline: `tls: failed to verify certificate:
+    x509: certificate signed by unknown authority` (Go follows the 307, the TLS check fails).
 
 ### 1.3 Where ShellyLanMan is exposed
 
