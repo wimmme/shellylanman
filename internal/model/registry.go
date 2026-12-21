@@ -60,6 +60,8 @@ var gen2 = map[string]entry{
 	"Pro3":  {"Shelly Pro 3", false, true},
 	"ProEM": {"Shelly Pro EM-50", false, true}, "ProEMProAddon": {"Shelly Pro EM-50", false, true},
 	"Pro3EM": {"Shelly Pro 3EM", false, true}, "Pro3EMProAddon": {"Shelly Pro 3EM", false, true},
+	// The Pro 3EM with Matter (newer units, own firmware): the same device to us (DECISIONS P38-1).
+	"Pro3EMM": {"Shelly Pro 3EM (Matter)", false, true}, "Pro3EMMProAddon": {"Shelly Pro 3EM (Matter)", false, true},
 	"ProRGBWWPM": {"Shelly Pro RGBWW PM", false, true},
 	"ProCB":      {"Shelly Pro 2CB", false, true}, // "based on an obsolete prototype" (FEATURE_PARITY O9)
 }

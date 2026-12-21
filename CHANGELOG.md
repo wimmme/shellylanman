@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Newer Shelly Pro 3EM units (Pro 3EM with Matter, app `Pro3EMM`) are recognised as
+  *Shelly Pro 3EM (Matter)* with their readings, instead of *Generic G2* (#21).
+
 ## [1.4.1] - 2026-12-21
 
 Library updates: coder/websocket 1.8.17 and TypeScript 7.1.2. Nothing else changes.

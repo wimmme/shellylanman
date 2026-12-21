@@ -887,3 +887,16 @@ P33-1, so it kept asking: the owner's own login failed about one time in six.
 | # | Decision | Why |
 |---|---|---|
 | P37-1 | **HTTP 429 from a device is a refused login** (`shelly.ErrLocked`, wraps `ErrUnauthorized`): status *login*, `loginRefused`, and the waits of P33-1 keep growing (30 s, 1 min, 2 min, 5 min) | the same robustness as P33-1; measured after the change: status stays *login*, the waits grow, the device is locked only briefly after each of ShellyLanMan's tries |
+
+## 48. The Pro 3EM with Matter (2026-12-21, Wim: "doe maar", GitHub issue #21)
+
+Newer Shelly Pro 3EM units (sold as Pro 3EM v2) report `app: "Pro3EMM"` instead of `Pro3EM`:
+the same model (`SPEM-003CEBEU`), the same profiles and components, an extra `matter` field in
+`Shelly.GetDeviceInfo`. Shelly's update index lists it separately as "Pro 3 EM with Matter"
+(`updates.shelly.cloud/update/Pro3EMM`, with an add-on variant `Pro3EMMProAddon`), with its own
+builds of the same versions. ShellyScanner (up to its 1.3.5 branches of 2026-12-18) does not know
+the app either and shows these units as *Generic G2*; so did ShellyLanMan 1.4.1.
+
+| # | Decision | Why |
+|---|---|---|
+| P38-1 | **`Pro3EMM` and `Pro3EMMProAddon` are handled as a Pro 3EM** in the registry (type name *Shelly Pro 3EM (Matter)*, Pro device), the readings (three phases + neutral, Sensor Add-on) and backup/restore; the type id stays what the device reports, so firmware is looked up under its own app | the same device with another firmware; a name of its own keeps the two apart in the type column and in the access-point firmware wizard. A backup of one restores only onto the same app (`compatibleModels`), as for every other model. Tested with a fixture and against a real Pro 3EM (no Pro3EMM available) |

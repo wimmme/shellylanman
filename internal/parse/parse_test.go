@@ -108,6 +108,7 @@ func TestGen2Fixtures(t *testing.T) {
 			[]string{KindLight, KindLight, KindLight, KindLight, KindLight}, true}},
 		// Profile "triphase": phases a, b, c and the total.
 		{"gen2/Pro3EM", "Pro3EM", shape{[][]string{{W, VA, PF, V, I, FREQ}, {W, VA, PF, V, I, FREQ}, {W, VA, PF, V, I, FREQ}, {W, VA, I}}, nil, true}},
+		{"gen2/Pro3EMM", "Pro3EMM", shape{[][]string{{W, VA, PF, V, I, FREQ}, {W, VA, PF, V, I, FREQ}, {W, VA, PF, V, I, FREQ}, {W, VA, I}}, nil, true}},
 	}
 	for _, c := range cases {
 		t.Run(c.typ, func(t *testing.T) {

@@ -18,6 +18,8 @@ func TestLookup(t *testing.T) {
 		{shelly.Info{Type: "SHXX-9"}, "SHXX-9", "Generic G1", false, false, false},
 		{shelly.Info{Gen: 2, App: "Plus1"}, "Plus1", "Shelly +1", false, false, true},
 		{shelly.Info{Gen: 2, App: "Pro3EM", Model: "SPEM-003CEBEU63"}, "Pro3EM", "Shelly Pro 3EM", false, true, true},
+		{shelly.Info{Gen: 2, App: "Pro3EMM", Model: "SPEM-003CEBEU"}, "Pro3EMM", "Shelly Pro 3EM (Matter)", false, true, true},
+		{shelly.Info{Gen: 2, App: "Pro3EMMProAddon", Model: "SPEM-003CEBEU"}, "Pro3EMMProAddon", "Shelly Pro 3EM (Matter)", false, true, true},
 		{shelly.Info{Gen: 2, App: "Pro4PM", Model: "SPSH-002PE16EU"}, "Pro4PM", "Shelly Pro Dual Cover", false, true, true},
 		{shelly.Info{Gen: 2, App: "Pro4PM", Model: "SPSW-004PE16EU"}, "Pro4PM", "Shelly Pro 4PM", false, true, true},
 		{shelly.Info{Gen: 2, App: "ProDimmerx", Model: "SPDM-002PE01EU"}, "ProDimmerx", "Shelly Pro Dimmer 2PM", false, true, true},
@@ -43,6 +45,7 @@ func TestLookup(t *testing.T) {
 func TestRegistrySize(t *testing.T) {
 	// ShellyScanner 1.3.4 knows 27 Gen1, 33 Gen2, 28 Gen3 and 15 Gen4 models
 	// (FEATURE_PARITY.md §2). Addon aliases and model splits make the maps differ.
+	// Gen2 has one more: the Pro 3EM with Matter (Pro3EMM, DECISIONS P38-1).
 	n2 := 0
 	names := map[string]bool{}
 	for _, e := range gen2 {
@@ -55,8 +58,8 @@ func TestRegistrySize(t *testing.T) {
 	}
 	n2 = len(names)
 	n3 := len(gen3) + len(xt1BySvc0)
-	if len(gen1) != 27 || n2 != 33 || n3 != 28 || len(gen4) != 23 {
-		t.Fatalf("registry sizes G1=%d G2=%d G3=%d G4=%d, want 27/33/28/23", len(gen1), n2, n3, len(gen4))
+	if len(gen1) != 27 || n2 != 34 || n3 != 28 || len(gen4) != 23 {
+		t.Fatalf("registry sizes G1=%d G2=%d G3=%d G4=%d, want 27/34/28/23", len(gen1), n2, n3, len(gen4))
 	}
 }
 

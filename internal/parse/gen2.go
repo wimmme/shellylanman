@@ -487,7 +487,7 @@ var gen2Models = map[string]modelFn{
 		c.meters(set("", NUM, float64(in2.Path("counts", "total").Int()), FREQ, float64(in2.Get("freq").Int())))
 	},
 	// energy meters
-	"Pro3EM": emTriMono, "Pro3EMProAddon": emTriMono, "S3EMG3": emTriMono,
+	"Pro3EM": emTriMono, "Pro3EMProAddon": emTriMono, "Pro3EMM": emTriMono, "Pro3EMMProAddon": emTriMono, "S3EMG3": emTriMono,
 	"ProEM": emRelay, "ProEMProAddon": emRelay, "EMG3": emRelay, "S4EM-002CXCEU": emRelay,
 	"S4EM-001PXCEU16": func(c *g2ctx) { c.meters(c.em1(0)) },
 	// sensors
@@ -568,7 +568,7 @@ func proDualCover(c *g2ctx) {
 var addonModels = map[string]bool{
 	"Plus1": true, "Plus1PM": true, "Plus2PM": true, "PlusI4": true, "PlusUni": true, "Plus10V": true, "PlusRGBWPM": true,
 	"Pro1": true, "Pro1ProAddon": true, "Pro1PM": true, "Pro1PMProAddon": true, "Pro2": true, "Pro2ProAddon": true,
-	"Pro2PM": true, "Pro2PMProAddon": true, "Pro3EM": true, "Pro3EMProAddon": true, "ProDimmerx": true, "ProDimmerxProAddon": true,
+	"Pro2PM": true, "Pro2PMProAddon": true, "Pro3EM": true, "Pro3EMProAddon": true, "Pro3EMM": true, "Pro3EMMProAddon": true, "ProDimmerx": true, "ProDimmerxProAddon": true,
 	"ProEM": true, "ProEMProAddon": true,
 	"S1G3": true, "S1PMG3": true, "S2PMG3": true, "S2PMG3Shutter": true, "Dimmer0110VPMG3": true, "DimmerG3": true, "EMG3": true, "I4G3": true, "XMOD1": true,
 	"S4SW-001X16EU": true, "S4SW-001P16EU": true, "S4SW-002P16EU": true, "S4DM-0A101WWL": true, "S4DM-0010WW": true, "S4EM-002CXCEU": true,

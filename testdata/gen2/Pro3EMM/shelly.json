@@ -1,0 +1,17 @@
+{
+  "app": "Pro3EMM",
+  "auth_domain": null,
+  "auth_en": false,
+  "enhanced_security": false,
+  "fw_id": "20260923-075715/2.0.1-ge1a198b",
+  "gen": 2,
+  "id": "shellypro3em-aabbcc000002",
+  "mac": "AABBCC000002",
+  "matter": false,
+  "model": "SPEM-003CEBEU",
+  "name": "Test",
+  "profile": "triphase",
+  "provision": "complete",
+  "slot": 1,
+  "ver": "2.0.1"
+}

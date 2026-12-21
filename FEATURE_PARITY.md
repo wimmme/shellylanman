@@ -214,12 +214,13 @@ Shelly EM (SHEM), Shelly Flood (SHWT-1), Shelly H&T (SHHT-1), Shelly I3 (SHIX3-1
 Motion (SHMOS-02), Plug (SHPLG-1), Plug E (SHPLG2-1), PlugS (SHPLG-S), Plug US (SHPLG-U1),
 Shelly RGBW2 (SHRGBW2), TRV (SHTRV-01), Shelly UNI (SHUNI-1); Generic G1.
 
-**Gen2 (33 + generic):** Shelly BLU Gateway (BluGw), Shelly Mini 1 (Plus1Mini), Mini 1PM (Plus1PMMini),
+**Gen2 (33 + generic, + 1 beyond ShellyScanner):** Shelly BLU Gateway (BluGw), Shelly Mini 1 (Plus1Mini), Mini 1PM (Plus1PMMini),
 Mini PM (PlusPMMini), +Dimmer 0-10V (Plus10V), +1 (Plus1), +1PM (Plus1PM), +2PM (Plus2PM), +H&T (PlusHT),
 Plug +IT (PlusPlugIT), Plug +S (PlusPlugS), Plug +UK (PlusPlugUK), Plug +US (PlugUS), +RGBW (PlusRGBWPM),
 Smoke (PlusSmoke), +UNI (PlusUni), +i4 (PlusI4), Pro 1 (Pro1, Pro1ProAddon), Pro 1PM, Pro 2, Pro 2PM
 (each also …ProAddon), Pro 2CB (ProCB — "based on an obsolete prototype"), Pro 3 (Pro3), Pro 3EM
-(Pro3EM, Pro3EMProAddon), Pro 4PM (Pro4PM), Pro Dual Cover (Pro4PM + model SPSH-002PE16EU),
+(Pro3EM, Pro3EMProAddon), Pro 3EM (Matter) (Pro3EMM, Pro3EMMProAddon — not in ShellyScanner, handled
+as a Pro 3EM, DECISIONS P38-1), Pro 4PM (Pro4PM), Pro Dual Cover (Pro4PM + model SPSH-002PE16EU),
 Pro Dimmer 1PM / 2PM (ProDimmerx, distinguished by model), Pro EM-50 (ProEM), Pro RGBWW PM (ProRGBWWPM),
 Wall Dimmer (PlusWallDimmer), Wall Display (WallDisplay), Wall Display X2i (WallDisplayV2); Generic G2.
 

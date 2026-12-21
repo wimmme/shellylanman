@@ -481,6 +481,7 @@ var g2Table = map[string]g2Model{
 	"Pro2PMProAddon": twoPM(addonProLoRa, checkAddonLoRa),
 	"Pro3":           plain(steps{input(0), input(1), input(2), sw(0), sw(1), sw(2)}),
 	"Pro3EM":         em3(true), "Pro3EMProAddon": em3(true),
+	"Pro3EMM": em3(true), "Pro3EMMProAddon": em3(true),
 	"Pro4PM":        plain(steps{input(0), input(1), input(2), input(3), sw(0), sw(1), sw(2), sw(3), ui("Ui.SetConfig", "ui", false)}),
 	"ProEM":         proAddon(steps{sw(0), emNoCT("EM1.SetConfig", "em1", 0), emNoCT("EM1.SetConfig", "em1", 1)}, true),
 	"ProEMProAddon": proAddon(steps{sw(0), emNoCT("EM1.SetConfig", "em1", 0), emNoCT("EM1.SetConfig", "em1", 1)}, true),
