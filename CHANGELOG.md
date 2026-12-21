@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-21
+
+Library updates: coder/websocket 1.8.17 and TypeScript 7.1.2. Nothing else changes.
+
+### Changed
+- coder/websocket 1.8.17 (two fixes when a connection closes), TypeScript 7.1.2.
+
 ## [1.4.0] - 2026-12-21
 
 Shellys that speak HTTPS only (firmware 2.0 and newer with enhanced security) are supported, with a choice of which
