@@ -382,7 +382,7 @@ a[target="_blank"]::after,.btn.ext::after{content:"↗";margin-left:.25em;font-s
 .ide-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;min-height:160px;padding:16px;text-align:center}
 .ide-state.error strong{color:var(--accent-err)}
 /* UI password (Phase 15): login page, logout, Settings → Security */
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+main.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
 .login-card{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;padding:28px 24px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card)}
 .login-card img{align-self:center}
 .login-card h1{margin:0 0 6px;text-align:center;font-size:1.3rem}

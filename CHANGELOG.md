@@ -11,6 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   Their LED strip and IR codes are not shown or controlled yet.
 
 ### Fixed
+- A device with the status *not logged* got a row as high as the screen on the Devices page (a style of the login
+  page also applied to its status label).
 - Restoring a backup of a Gen2 or newer device also sets RPC over UDP (address and port) and the web interface's data,
   as ShellyScanner 1.3.5 does; they were left out without a message.
 
