@@ -135,7 +135,7 @@ table.data tbody tr:hover td{background:rgba(99,130,190,.05)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:.72rem;font-weight:600;padding:.15em .6em;border-radius:999px;border:1px solid currentColor;line-height:1.5}
 .pill.online{color:var(--accent-ok)}
 .pill.offline{color:var(--accent-err)}
-.pill.login{color:var(--accent-warn)}
+.pill.login,.pill.cert{color:var(--accent-warn)}
 .pill.reading{color:var(--accent-rx)}
 .pill.error{color:var(--accent-err);border-style:dashed}
 .pill.ghost{color:var(--text-muted)}
@@ -411,3 +411,7 @@ main.login{min-height:100vh;display:flex;align-items:center;justify-content:cent
 .prof-form .field{max-width:520px;margin-bottom:10px}.prof-sub{margin-left:16px;padding-left:12px;border-left:2px solid var(--border)}
 .prof-pick{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}.prof-differs{font-weight:600}.prof-item{margin-bottom:10px}.prof-steps{margin:6px 0 0;padding-left:20px;display:grid;gap:2px}
 .prov-results .res-fail{color:var(--accent-err)}.prov-results .res-skipped{color:var(--text-muted)}
+/* Device certificates (DECISIONS §46) */
+.fp{font-family:var(--font-mono);font-size:.82rem;word-break:break-all}
+.cert h4{margin:14px 0 6px;font-size:.9rem}
+textarea.ca-pem{width:100%;font-family:var(--font-mono);font-size:.8rem}

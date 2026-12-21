@@ -1,8 +1,12 @@
 // Settings → Security: the optional UI password (DECISIONS §24). Set, change
 // or switch off; the rules and a strength indicator while it is chosen (P15-7).
-import { ApiError, api, authApi } from '../api';
+// Below it the device certificates (DECISIONS §46): pin on first contact, the
+// user's own CA, and the trusted certificates with Forget.
+import { ApiError, api, authApi, devicesApi, type CertPin } from '../api';
 import { h } from '../dom';
+import { dateTime } from '../format';
 import { t, type Key } from '../i18n';
+import { confirmDialog } from '../modal';
 import { LEVELS, problems, strength } from '../passwordlogic';
 import { toast } from '../toast';
 
@@ -123,5 +127,54 @@ export async function securitySettings(body: HTMLElement, onChanged: () => void)
       err,
       ...(needCurrent ? [h('p', { class: 'muted' }, t('security.reset'))] : []));
   }
-  body.append(box);
+  body.append(box, await deviceCertificates());
+}
+
+async function deviceCertificates(): Promise<HTMLElement> {
+  const settings = await devicesApi.settings();
+  const tls = settings.tls ?? {};
+  const auto = h('input', { type: 'checkbox', id: 'certAuto', checked: !tls.askFirst });
+  const ca = h('textarea', { id: 'certCA', class: 'ca-pem', rows: 6, spellcheck: 'false', placeholder: '-----BEGIN CERTIFICATE-----' });
+  ca.value = tls.ca ?? '';
+  const err = h('p', { class: 'sec-error', role: 'alert' });
+  const save = h('button', { class: 'btn primary' }, t('certs.save'));
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    try {
+      await devicesApi.updateSettings({ tls: { askFirst: !auto.checked, ca: ca.value.trim() } });
+      err.textContent = '';
+      toast(t('certs.saved'), 'info');
+    } catch (e) {
+      err.textContent = e instanceof Error ? e.message : String(e);
+    } finally {
+      save.disabled = false;
+    }
+  });
+  const pinsBox = h('div', {});
+  const until = (ms?: number): string => (ms ? dateTime(new Date(ms), false) : '');
+  const drawPins = async (): Promise<void> => {
+    let pins: CertPin[] = [];
+    try { pins = await devicesApi.certificates(); } catch { /* the device service is not running */ }
+    if (!pins.length) { pinsBox.replaceChildren(h('p', { class: 'muted' }, t('certs.none'))); return; }
+    pinsBox.replaceChildren(h('div', { class: 'table-wrap' }, h('table', { class: 'data certs' },
+      h('thead', {}, h('tr', {}, ...(['certs.colIp', 'certs.colDevice', 'certs.colFp', 'certs.colUntil', 'certs.colPinned'] as const).map((k) => h('th', {}, t(k))), h('th', {}))),
+      h('tbody', {}, ...pins.map((p) => {
+        const forget = h('button', { class: 'btn small' }, t('certs.forget'));
+        forget.addEventListener('click', async () => {
+          if (!(await confirmDialog(t('certs.forget'), t('certs.forgetConfirm', { ip: p.ip }), t('certs.forget')))) return;
+          try { await devicesApi.forgetCertificate(p.ip); } catch (e) { toast(e instanceof Error ? e.message : String(e)); }
+          await drawPins();
+        });
+        return h('tr', {}, h('td', {}, p.ip), h('td', {}, p.deviceName ?? ''),
+          h('td', { class: 'mono fp', title: p.sha256 }, p.sha256.slice(0, 23) + '…'),
+          h('td', {}, until(p.notAfter)), h('td', {}, until(p.pinned)), h('td', {}, forget));
+      })))));
+  };
+  await drawPins();
+  return h('div', { class: 'security certs-settings' },
+    h('h3', {}, t('certs.title')), h('p', {}, t('certs.intro')),
+    h('label', { class: 'row' }, auto, t('certs.autoPin')), h('p', { class: 'muted' }, t('certs.autoPinTip')),
+    h('div', { class: 'field' }, h('label', { for: 'certCA' }, t('certs.ca')), ca), h('p', { class: 'muted' }, t('certs.caHelp')),
+    h('div', { class: 'row' }, save), err,
+    h('h3', {}, t('certs.pinned')), pinsBox);
 }

@@ -26,7 +26,7 @@ sleep 3
 curl -fsS -o /dev/null -X PUT -H 'Content-Type: application/json' \
   -d '{"firstRunDone":true,"scan":{"mode":"ip","ranges":[{"base":"127.0.0","first":2,"last":14}],"refreshSeconds":2,"configTics":5}}' \
   http://127.0.0.1:3199/api/v1/settings
-docker run -d --name slm-shots-sim --network container:slm-shots -v "$PWD":/src -w /src $GO sh tools/screenshots/sims.sh >/dev/null
+docker run -d --name slm-shots-sim --network container:slm-shots -e SIM_TLS="${SIM_TLS:-}" -v "$PWD":/src -w /src $GO sh tools/screenshots/sims.sh >/dev/null
 # Wait for the simulators (the first run compiles), then scan again.
 until [ "$(docker logs slm-shots-sim 2>&1 | grep -c ' on http')" -ge 11 ]; do sleep 2; done
 curl -fsS -o /dev/null -X POST http://127.0.0.1:3199/api/v1/scan

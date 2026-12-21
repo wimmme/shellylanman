@@ -103,6 +103,9 @@ func (m *Devices) watch(d model.Device) {
 		if d.Status == model.StatusLogin {
 			add(slog.LevelWarn, "device.login")
 		}
+		if d.Status == model.StatusCert && d.Cert != nil {
+			add(slog.LevelWarn, "device.certificate", "changed", d.Cert.Changed, "sha256", d.Cert.SHA256)
+		}
 	} else if d.Status != prev.status {
 		switch {
 		case d.Status == model.StatusOffline && prev.status == model.StatusOnline && !d.Battery:
@@ -117,6 +120,8 @@ func (m *Devices) watch(d model.Device) {
 			prev.offlineLogged = false
 		case d.Status == model.StatusLogin:
 			add(slog.LevelWarn, "device.login")
+		case d.Status == model.StatusCert && d.Cert != nil:
+			add(slog.LevelWarn, "device.certificate", "changed", d.Cert.Changed, "sha256", d.Cert.SHA256)
 		}
 		prev.status = d.Status
 	}

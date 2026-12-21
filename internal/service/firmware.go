@@ -547,7 +547,7 @@ func (m *Devices) followOTA(ctx context.Context, e *entry) {
 // readOTA returns true once the device announced its restart.
 func (m *Devices) readOTA(ctx context.Context, addr, id, component string, e *entry) bool {
 	dctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	c, _, err := websocket.Dial(dctx, "ws://"+addr+"/rpc", nil)
+	c, _, err := websocket.Dial(dctx, m.client.URL(addr, "/rpc", true), &websocket.DialOptions{HTTPClient: m.client.WS()})
 	cancel()
 	if err != nil {
 		return false

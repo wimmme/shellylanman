@@ -24,6 +24,9 @@ const (
 	// StatusSearching: listed before a rescan and not found again yet (ShellyLanMan
 	// only, DECISIONS P12-7); becomes ghost, or leaves the list, after the search.
 	StatusSearching Status = "searching"
+	// StatusCert: the device speaks HTTPS and its certificate is not trusted (yet), or
+	// changed (ShellyLanMan only, DECISIONS §46).
+	StatusCert Status = "certificate"
 )
 
 // Generation values; Gen1–Gen4 are "1".."4" like ShellyScanner's getGeneration().
@@ -68,6 +71,12 @@ type Device struct {
 	Paused         bool             `json:"paused,omitempty"` // refresh paused (logs dialog)
 
 	RebootRequired bool `json:"rebootRequired"`
+
+	// HTTPS: the device redirected to HTTPS and is reached there (DECISIONS P36-1).
+	HTTPS bool `json:"https,omitempty"`
+	// Cert: with status certificate, the certificate the device shows and, when it
+	// changed, the one that was trusted (DECISIONS P36-4).
+	Cert *CertProblem `json:"cert,omitempty"`
 
 	// Status login (DECISIONS P33-1): the password sent was refused (false: none is set),
 	// and when the device is asked again (unix ms; it is asked less and less often).
@@ -129,4 +138,17 @@ func (d *Device) ApplyReadings(r parse.Readings) {
 	d.Uptime, d.LogMode, d.RebootRequired = r.Uptime, r.LogMode, r.RebootRequired
 	d.UpdateAvailable, d.UpdateVersion = r.UpdateAvailable, r.UpdateVersion
 	d.InternalTemp, d.Meters, d.Modules, d.Layout = r.InternalTemp, r.Meters, r.Modules, r.Layout
+}
+
+// CertProblem is a device certificate waiting for the user's decision.
+type CertProblem struct {
+	Changed  bool   `json:"changed"`
+	SHA256   string `json:"sha256"`
+	Subject  string `json:"subject,omitempty"`
+	Issuer   string `json:"issuer,omitempty"`
+	NotAfter int64  `json:"notAfter,omitempty"` // unix ms
+	// The trusted certificate, when it changed.
+	OldSHA256   string `json:"oldSha256,omitempty"`
+	OldSubject  string `json:"oldSubject,omitempty"`
+	OldNotAfter int64  `json:"oldNotAfter,omitempty"`
 }

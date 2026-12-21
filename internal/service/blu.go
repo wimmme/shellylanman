@@ -237,6 +237,7 @@ func (m *Devices) refreshBLU(ctx context.Context, e *entry, config bool) {
 		m.apply(e, func(d *model.Device) {
 			if err != nil {
 				d.Status, d.Error = statusOf(err)
+				d.Cert = certOf(err) // the gateway's certificate
 				m.loginBackoff(e, d)
 				return
 			}
@@ -265,6 +266,7 @@ func (m *Devices) refreshBLU(ctx context.Context, e *entry, config bool) {
 	m.apply(e, func(d *model.Device) {
 		if err != nil {
 			d.Status, d.Error = statusOf(err)
+			d.Cert = certOf(err) // the gateway's certificate
 			m.loginBackoff(e, d)
 			return
 		}

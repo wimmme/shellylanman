@@ -3,7 +3,7 @@ import { devicesApi, type Device, type DeviceStatus } from '../api';
 import { commandCell, interacting, whenIdle } from '../command';
 import { addressText, allDevices, archiveInUse, compareAddress, lookingFor, onDevicesChanged, scanState, statusMarks } from '../devices';
 import { keepOrReplace, h, icon, ICONS, patch } from '../dom';
-import { formatTemp, formatUptime, meterSetText, metersText, moduleText, prefs, uptimeTooltip } from '../format';
+import { dateTime, formatTemp, formatUptime, meterSetText, metersText, moduleText, prefs, uptimeTooltip } from '../format';
 import { t, type Key } from '../i18n';
 import { confirmDialog, openModal } from '../modal';
 import { openInfo } from '../panels/info';
@@ -42,7 +42,7 @@ interface Col {
 const YES = '✓', NO = '✗';
 const LOG_LABEL: Record<string, string> = { NONE: NO, UNDEFINED: '-', FILE: 'file', MQTT: 'mqtt', SOCKET: 'socket', UDP: 'udp' };
 const isBLU = (d: Device): boolean => d.gen === 'blu' || d.gen === 'bth';
-const hasLive = (d: Device): boolean => d.status !== 'login' && d.status !== 'error' && d.status !== 'ghost' && d.status !== 'searching';
+const hasLive = (d: Device): boolean => d.status !== 'login' && d.status !== 'certificate' && d.status !== 'error' && d.status !== 'ghost' && d.status !== 'searching';
 const num = (f: (d: Device) => number | undefined) => (a: Device, b: Device): number => (f(a) ?? -Infinity) - (f(b) ?? -Infinity);
 
 const STATUS: Record<DeviceStatus, { cls: string; key: Key }> = {
@@ -53,6 +53,7 @@ const STATUS: Record<DeviceStatus, { cls: string; key: Key }> = {
   error: { cls: 'error', key: 'status.error' },
   ghost: { cls: 'ghost', key: 'status.ghost' },
   searching: { cls: 'searching', key: 'status.searching' },
+  certificate: { cls: 'cert', key: 'status.certificate' },
 };
 
 function devicePill(d: Device): HTMLElement {
@@ -146,6 +147,34 @@ function selectedDevices(): Device[] {
 
 // ---- actions ------------------------------------------------------------------
 
+/** The certificate of a device on HTTPS: new or changed; trust it or not (DECISIONS P36-4). */
+function certDialog(d: Device): void {
+  const c = d.cert;
+  if (!c) { void devicesApi.reload(d.id); return; }
+  const until = (ms?: number): string => (ms ? dateTime(new Date(ms), false) : '—');
+  const fp = (s?: string): HTMLElement => h('code', { class: 'fp' }, s ?? '—');
+  const rows: [string, Node | string][] = [
+    [t('cert.subject'), c.subject ?? '—'], [t('cert.issuer'), c.issuer ?? '—'], [t('cert.validUntil'), until(c.notAfter)], [t('cert.sha256'), fp(c.sha256)],
+  ];
+  const list = (items: [string, Node | string][]): HTMLElement => h('dl', { class: 'kv' }, ...items.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
+  const device = d.name || d.hostname || addressText(d);
+  openModal(t(c.changed ? 'cert.titleChanged' : 'cert.titleNew'), h('div', { class: 'cert' },
+    h('p', {}, t(c.changed ? 'cert.textChanged' : 'cert.textNew', { device })),
+    c.changed ? h('h4', {}, t('cert.now')) : null, list(rows),
+    c.changed ? h('h4', {}, t('cert.old')) : null,
+    c.changed ? list([[t('cert.subject'), c.oldSubject ?? '—'], [t('cert.validUntil'), until(c.oldNotAfter)], [t('cert.sha256'), fp(c.oldSha256)]]) : null), [
+    { label: t('common.cancel') },
+    { label: t('cert.trust'), kind: c.changed ? 'danger' : 'primary', onClick: async () => {
+      try {
+        await devicesApi.trustCertificate(d.id, c.sha256);
+        toast(t('cert.trusted'), 'info');
+      } catch (e) {
+        toast(e instanceof Error ? e.message : String(e));
+      }
+    } },
+  ]);
+}
+
 function loginDialog(d: Device): void {
   const gen1 = d.gen === '1';
   const user = h('input', { id: 'lgUser', autocomplete: 'username', value: 'admin' });
@@ -197,7 +226,14 @@ async function removeGhosts(list: Device[]): Promise<void> {
 function reload(list: Device[]): void {
   const login = list.find((d) => d.status === 'login');
   if (list.length === 1 && login) { loginDialog(login); return; }
+  if (list.length === 1 && list[0]!.status === 'certificate') { certDialog(list[0]!); return; }
   for (const d of list) void devicesApi.reload(d.id);
+}
+
+/** Devices whose certificate changed: an update the user has to look at (DECISIONS P36-4). */
+function certBanner(list: Device[]): HTMLElement | null {
+  const n = list.filter((d) => d.status === 'certificate' && d.cert?.changed).length;
+  return n ? h('div', { class: 'banner warn', role: 'alert' }, t('cert.banner', { n })) : null;
 }
 
 function scanBanner(): HTMLElement | null {
@@ -219,6 +255,7 @@ function summary(list: Device[]): HTMLElement {
     ['devices.summary.online', 'ok', count((d) => d.status === 'online')],
     ['devices.summary.offline', 'err', count((d) => d.status === 'offline' || d.status === 'error')],
     ['devices.summary.login', 'warn', count((d) => d.status === 'login')],
+    ...(list.some((d) => d.status === 'certificate') ? [['devices.summary.certificate', 'warn', count((d) => d.status === 'certificate')] as [Key, string, string]] : []),
     ['devices.summary.reboot', 'warn', count((d) => d.rebootRequired)],
     ['devices.summary.updates', 'warn', count((d) => !!d.updateAvailable)],
     ['devices.summary.stored', '', count((d) => d.status === 'ghost')],
@@ -330,8 +367,8 @@ export const devicesPage: Page = {
         act('action.charts', sel.length > 0 && sel.every(notGhost), () => { location.hash = '#/charts'; }, 'action.chartsTip', notGhost),
         act('action.backup', sel.length > 0 && sel.every(notRelay), () => void backupDevices(S()), 'action.backupTip', notRelay),
         act('action.restore', sel.length > 0 && sel.every(notRelay), () => { const s = S(); void (s.length === 1 ? restoreDevice(s[0]!) : restoreDevices(s)); }, 'action.restoreTip', notRelay),
-        act(sel.length === 1 && one?.status === 'login' ? 'action.login' : 'action.reload', sel.length > 0, () => reload(S()),
-          sel.length === 1 && one?.status === 'login' ? 'action.loginTip' : 'action.reloadTip'),
+        act(sel.length === 1 && one?.status === 'login' ? 'action.login' : sel.length === 1 && one?.status === 'certificate' ? 'action.certificate' : 'action.reload', sel.length > 0, () => reload(S()),
+          sel.length === 1 && one?.status === 'login' ? 'action.loginTip' : sel.length === 1 && one?.status === 'certificate' ? 'action.certificateTip' : 'action.reloadTip'),
         act('action.reboot', sel.length > 0 && sel.every(rebootable), () => void reboot(S()), 'action.rebootTip', rebootable),
         sel.length > 0 && sel.every((d) => d.status === 'ghost') ? act('action.removeGhost', true, () => void removeGhosts(S()), 'action.removeGhostTip') : null,
         sep(),
@@ -409,8 +446,8 @@ export const devicesPage: Page = {
         }
         body = h('div', { class: 'table-wrap' }, h('table', { class: 'data devices ' + view }, h('thead', {}, head), tbody));
       }
-      const banner = scanBanner();
-      bannerBox.replaceChildren(...(banner ? [banner] : []));
+      const banners = [certBanner(all), scanBanner()].filter((b): b is HTMLElement => b !== null);
+      bannerBox.replaceChildren(...banners);
       summaryBox.replaceChildren(summary(all));
       // Update the table in place: the row under the mouse keeps its hover, a
       // checkbox being clicked stays the same element, the scroll position stays.

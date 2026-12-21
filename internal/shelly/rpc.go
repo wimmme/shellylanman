@@ -106,7 +106,7 @@ func (d *Conn) post(ctx context.Context, body any, auth string) ([]byte, int, ht
 	if err != nil {
 		return nil, 0, nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://"+d.addr+"/rpc", bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, d.client.URL(d.addr, "/rpc", false), bytes.NewReader(payload))
 	if err != nil {
 		return nil, 0, nil, err
 	}
@@ -116,7 +116,7 @@ func (d *Conn) post(ctx context.Context, body any, auth string) ([]byte, int, ht
 	}
 	resp, err := d.client.HTTP.Do(req)
 	if err != nil {
-		return nil, 0, nil, &OfflineError{err}
+		return nil, 0, nil, d.client.netError(d.addr, err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))

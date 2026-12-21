@@ -18,13 +18,13 @@ import (
 // Used for BTHome.StartDeviceDiscovery, whose results arrive only as events.
 func (d *Conn) Notifications(ctx context.Context, method string, params any, on func(method string, params json.RawMessage)) error {
 	dctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	c, _, err := websocket.Dial(dctx, "ws://"+d.addr+"/rpc", nil)
+	c, _, err := websocket.Dial(dctx, d.client.URL(d.addr, "/rpc", true), &websocket.DialOptions{HTTPClient: d.client.WS()})
 	cancel()
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil
 		}
-		return &OfflineError{err}
+		return d.client.netError(d.addr, err)
 	}
 	defer c.CloseNow()
 	c.SetReadLimit(1 << 20)

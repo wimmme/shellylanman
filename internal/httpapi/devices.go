@@ -86,6 +86,7 @@ func (s *server) deviceRoutes(mux router) {
 	s.profileRoutes(mux, h)
 	s.scriptRoutes(mux, h)
 	s.scheduleRoutes(mux, h)
+	s.certRoutes(mux, h)
 }
 
 // command runs one action of the Command column (service.Command).

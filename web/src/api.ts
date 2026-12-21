@@ -88,7 +88,17 @@ export const authApi = {
 
 // ---- devices (Phase 2) ----
 
-export type DeviceStatus = 'online' | 'offline' | 'login' | 'reading' | 'error' | 'ghost' | 'searching';
+export type DeviceStatus = 'online' | 'offline' | 'login' | 'reading' | 'error' | 'ghost' | 'searching' | 'certificate';
+
+/** A device certificate waiting for the user's decision (DECISIONS §46). */
+export interface CertProblem {
+  changed: boolean; sha256: string; subject?: string; issuer?: string; notAfter?: number;
+  oldSha256?: string; oldSubject?: string; oldNotAfter?: number;
+}
+/** A trusted (pinned) device certificate. */
+export interface CertPin { ip: string; sha256: string; subject?: string; issuer?: string; notAfter?: number; pinned?: number; deviceId?: string; deviceName?: string }
+/** Settings → Security → Device certificates. */
+export interface TLSSettings { askFirst?: boolean; ca?: string }
 
 export interface Device {
   id: string; mac: string; gen: string; typeId: string; typeName: string;
@@ -100,6 +110,8 @@ export interface Device {
   rssi: number; cloudEnabled: boolean; cloudConnected: boolean; mqttEnabled: boolean; mqttConnected: boolean;
   uptime: number; logMode: string; internalTemp?: number; meters?: MeterSet[]; modules?: Module[]; paused?: boolean;
   layout?: Layout;
+  /** Reached over HTTPS (P36-1); with status certificate, the certificate waiting (P36-4). */
+  https?: boolean; cert?: CertProblem;
 }
 
 /** How the Command cell draws the modules: the array type of ShellyScanner's getModules(). */
@@ -136,7 +148,7 @@ export interface FirmwareSettings { mode?: 'device' | 'local'; deviceBaseURL?: s
 /** One address in Settings → Firmware: ok, other (e.g. Home Assistant's port), unreachable. */
 export interface AddressCheck { result: 'ok' | 'other' | 'unreachable'; error?: string; port?: number }
 export interface AddressChecks { phone?: AddressCheck; device?: AddressCheck }
-export interface FullSettings extends Settings { scan: ScanSettings; archive: ArchiveSettings; mqttSlow?: number; backupKeep?: number; phoneBaseURL?: string; firmware?: FirmwareSettings }
+export interface FullSettings extends Settings { scan: ScanSettings; archive: ArchiveSettings; mqttSlow?: number; backupKeep?: number; phoneBaseURL?: string; firmware?: FirmwareSettings; tls?: TLSSettings }
 export interface CredentialsInfo { globalSet: boolean; globalUser: string }
 export interface NetInterface { name: string; addrs: string[] }
 
@@ -164,6 +176,9 @@ export const devicesApi = {
   pause: (id: string, paused: boolean) => request<unknown>('PUT', `/devices/${encodeURIComponent(id)}/pause`, { paused }),
   command: (id: string, cmd: Command) => request<unknown>('POST', `/devices/${encodeURIComponent(id)}/command`, cmd),
   reboot: (ids: string[]) => request<unknown>('POST', '/devices/reboot', { ids, confirm: true }),
+  trustCertificate: (id: string, sha256: string) => request<unknown>('POST', `/devices/${encodeURIComponent(id)}/certificate`, { confirm: true, sha256 }),
+  certificates: () => request<CertPin[]>('GET', '/certificates'),
+  forgetCertificate: (ip: string) => request<unknown>('DELETE', `/certificates/${encodeURIComponent(ip)}`),
   logText: async (id: string, file: number): Promise<string> => {
     const r = await fetch(`api/v1/devices/${encodeURIComponent(id)}/log?file=${file}`);
     const text = await r.text();

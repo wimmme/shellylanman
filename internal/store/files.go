@@ -14,6 +14,9 @@ import (
 // DeferredFile holds the queued actions for offline devices (DECISIONS Q10).
 const DeferredFile = "deferred.json"
 
+// CertPinsFile holds the trusted device certificates by IP address (DECISIONS P36-6).
+const CertPinsFile = "certpins.json"
+
 // LoadJSON reads name from the data directory into v; a missing file leaves v
 // untouched and returns false.
 func (s *Store) LoadJSON(name string, v any) (bool, error) {

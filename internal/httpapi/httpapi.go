@@ -25,6 +25,7 @@ import (
 	"github.com/wimmme/shellylanman/internal/hub"
 	"github.com/wimmme/shellylanman/internal/logbuf"
 	"github.com/wimmme/shellylanman/internal/service"
+	"github.com/wimmme/shellylanman/internal/shelly"
 	"github.com/wimmme/shellylanman/internal/store"
 	"github.com/wimmme/shellylanman/internal/update"
 )
@@ -156,6 +157,13 @@ func (s *server) putSettings(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &patch) {
 		return
 	}
+	if patch.TLS != nil {
+		if _, _, err := shelly.ParseCA(patch.TLS.CA); err != nil {
+			s.action(r, "settings", err)
+			writeErr(w, http.StatusBadRequest, err)
+			return
+		}
+	}
 	before := s.Store.Settings()
 	next, err := s.Store.Update(func(st *store.Settings) {
 		if patch.FirstRunDone != nil {
@@ -189,6 +197,10 @@ func (s *server) putSettings(w http.ResponseWriter, r *http.Request) {
 			st.Firmware = *patch.Firmware
 			st.Firmware.DeviceBaseURL = strings.TrimRight(strings.TrimSpace(st.Firmware.DeviceBaseURL), "/")
 		}
+		if patch.TLS != nil {
+			st.TLS = *patch.TLS
+			st.TLS.CA = strings.TrimSpace(st.TLS.CA)
+		}
 	})
 	if err != nil {
 		s.action(r, "settings", err)
@@ -209,6 +221,11 @@ func (s *server) putSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if patch.Firmware != nil && s.Devices != nil {
 		s.Devices.FirmwareModeChanged() // local mode: compare with the index at once
+	}
+	if patch.TLS != nil && s.Devices != nil {
+		if err := s.Devices.TLSChanged(); err != nil { // checked above; cannot happen
+			s.Log.Error("device certificates", "err", err)
+		}
 	}
 	writeJSON(w, http.StatusOK, next)
 }

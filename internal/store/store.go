@@ -68,6 +68,18 @@ type Settings struct {
 	MCP MCPSettings `json:"mcp"`
 	// Firmware: who looks for firmware updates (DECISIONS §34).
 	Firmware FirmwareSettings `json:"firmware"`
+	// TLS: devices that speak HTTPS (DECISIONS §46).
+	TLS TLSSettings `json:"tls"`
+}
+
+// TLSSettings: Settings → Security → Device certificates.
+type TLSSettings struct {
+	// AskFirst: a new device's certificate waits for the user; default (false) pins it
+	// on first contact (DECISIONS P36-3).
+	AskFirst bool `json:"askFirst,omitempty"`
+	// CA: PEM certificates; a device certificate that chains to one and names the
+	// device is trusted without a pin (P36-2).
+	CA string `json:"ca,omitempty"`
 }
 
 // Firmware update modes (DECISIONS P25-1).

@@ -6,6 +6,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Devices that speak HTTPS only (firmware 2.0 and newer with enhanced security, GitHub issue #18): ShellyLanMan
+  notices the redirect to HTTPS by itself and uses HTTPS and secure WebSockets for such a device. Its certificate is
+  trusted the first time it is seen (a setting in Settings → Security, on by default; off: every new HTTPS device
+  waits for you), or through your own CA (PEM, e.g. the mkcert root). A changed certificate is never accepted by
+  itself: the device gets the status *certificate*, the Devices page shows a banner, and **Certificate…** shows the
+  old and new fingerprint before you trust it. The trusted certificates are listed in Settings → Security, with
+  *Forget*. REST API: `POST /api/v1/devices/{id}/certificate`, `GET /api/v1/certificates`,
+  `DELETE /api/v1/certificates/{ip}`. The simulator gets `-tls`.
 - Devices from ShellyScanner 1.3.5 beta: Shelly Nolu Floor, Mosaic, Hexo, Trigon and Bars (backup and restore with their
   inputs and LED strip) and the Shelly IR Controller (backup; a restore sets its IR settings, not the learned codes).
   Their LED strip and IR codes are not shown or controlled yet.

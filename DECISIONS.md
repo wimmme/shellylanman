@@ -857,3 +857,20 @@ features until 1.3.5 is released.
 | P35-1 | **Restore sends `sys.ui_data` (without `device_revision`) and `sys.rpc_udp`** in the same `Sys.SetConfig`, when the backup has them (`AbstractG2Device.restoreCommonConfig`). RPC over UDP applies after a restart of the device (Shelly API docs) | Wim: a restore lost them without a message |
 | P35-2 | **Nolu Floor/Mosaic/Hexo/Trigon/Bars and the IR Controller** are known models. A known model can be restored, so their restore steps come with the names: inputs and `LedStrip.SetConfig`, `IR.SetConfig`. Learned IR codes are in the backup but not restored, as in 1.3.5 beta. No readings or control of the strip and the IR codes: no device or fixture | Wim: the names; a name alone would give a restore that silently does half |
 | P35-3 | **`Zigbee.SetConfig` stays in the restore**, though 1.3.5 comments it out (since `efd836f6`, 2026-10-26, no reason given) | Until the reason is known |
+
+## 46. Devices that only speak HTTPS (2026-12-21, Wim)
+
+GitHub issue #18: a user whose ~100 devices use TLS. Reproduced on the test plug (Plug S Gen3,
+2.2.0): with `enhanced_security` every plain HTTP request, the WebSocket upgrade too, answers
+`307` to the same path on `https://`; ShellyLanMan then calls the device offline (*certificate
+signed by unknown authority*). See `docs/roadmap.md` §1.2. ShellyScanner has no HTTPS.
+
+| # | Decision | Why |
+|---|---|---|
+| P36-1 | **HTTPS is found, not configured**: a device stays at its `ip:port`; when it answers `307`/`308` with a `Location` on `https://` and the same host, ShellyLanMan remembers that address's HTTPS port (in memory) and talks HTTPS and `wss://` to it from then on. Discovery stays on port 80: the device always listens there | Devices with and without HTTPS live side by side; nothing to set per device |
+| P36-2 | **Trust, in order**: (1) a CA the user loads (Settings → Security, PEM, one or more certificates; e.g. the mkcert root): a certificate that chains to it and names the device's address is accepted; (2) otherwise the device's pinned certificate: its SHA-256 fingerprint, as `openssl x509 -fingerprint -sha256` and browsers show it, per IP address | Wim: both |
+| P36-3 | **Pin on first contact is a setting, on by default**. Off: a new HTTPS device stays in status *certificate* until the user trusts it | Wim: the user's choice; ~100 devices one by one is unworkable as default |
+| P36-4 | **A changed certificate is never accepted automatically**: the device gets status *certificate*, the Devices page shows a banner, and the user trusts the new one in a prompt that shows the old and new fingerprint, subject and validity (API: `confirm: true` and the fingerprint shown) | Wim: an update, then a prompt |
+| P36-5 | **Before trust only `GET /shelly`** (no credentials) is sent to an untrusted certificate, so the device can be listed and named; nothing else and never a password | A device must be visible to be trusted |
+| P36-6 | **Pins are kept in `/data/certpins.json`** (not secret) and listed in Settings → Security with *Forget*; the CA in `settings.json`. No MCP tool trusts a certificate: that is the user's decision in the UI or REST API | A security decision stays with the person |
+| P36-7 | **Not now**: uploading certificates to devices (`Shelly.PutHTTPServerCert`…), switching `enhanced_security`, firmware from this server to an HTTPS-only device (untested) | Roadmap §1.4 out of scope / to test |

@@ -31,12 +31,13 @@ export function statusTip(d: Device): string {
     tip.push(t(login.refused ? 'status.loginRefused' : 'status.loginNone'));
     if (login.retry) tip.push(t('status.loginRetry', { when: dateTime(new Date(login.retry), true) }));
   }
+  if (d.status === 'certificate') tip.push(t(d.cert?.changed ? 'status.certChanged' : 'status.certNew'));
   if (d.rebootRequired) tip.push(t('status.rebootRequired'));
   if (d.updateAvailable) tip.push(d.updateVersion ? t('status.updateAvailable', { version: d.updateVersion }) : t('status.updateAvailableShort'));
   if (d.status === 'online' && isBLU && d.lastSeen > 0) tip.push(t('status.bluSeen', { when: dateTime(new Date(d.lastSeen), true) }));
   if (d.status === 'searching') tip.push(t('status.searchingTip'));
   if ((d.status === 'offline' || d.status === 'ghost' || d.status === 'searching') && d.lastSeen > 0) tip.push(t('status.lastSeen', { when: dateTime(new Date(d.lastSeen), true) }));
-  if (d.error) tip.push(d.error);
+  if (d.error && d.status !== 'certificate') tip.push(d.error);
   if (d.status === 'error') tip.push(t('status.errorTip'));
   if (d.paused) tip.push(t('logs.paused'));
   return tip.join(' — ');

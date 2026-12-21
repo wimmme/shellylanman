@@ -840,12 +840,29 @@ func loginOK(e *entry, d *model.Device) {
 	d.LoginRefused, d.LoginRetry = false, 0
 }
 
+func isCert(err error) bool { _, ok := shelly.IsCertError(err); return ok }
+
+// certOf is the certificate waiting for the user, for status certificate.
+func certOf(err error) *model.CertProblem {
+	ce, ok := shelly.IsCertError(err)
+	if !ok {
+		return nil
+	}
+	p := &model.CertProblem{Changed: ce.Changed, SHA256: ce.Cert.SHA256, Subject: ce.Cert.Subject, Issuer: ce.Cert.Issuer, NotAfter: ce.Cert.NotAfter}
+	if ce.Changed {
+		p.OldSHA256, p.OldSubject, p.OldNotAfter = ce.Old.SHA256, ce.Old.Subject, ce.Old.NotAfter
+	}
+	return p
+}
+
 func statusOf(err error) (model.Status, string) {
 	switch {
 	case err == nil:
 		return model.StatusOnline, ""
 	case errors.Is(err, shelly.ErrUnauthorized):
 		return model.StatusLogin, ""
+	case isCert(err):
+		return model.StatusCert, err.Error()
 	case shelly.IsOffline(err):
 		return model.StatusOffline, ""
 	default:
@@ -885,6 +902,8 @@ func (m *Devices) refreshConfig(ctx context.Context, e *entry) {
 	}
 	m.apply(e, func(d *model.Device) {
 		d.Status, d.Error = statusOf(err)
+		d.Cert = certOf(err)
+		_, d.HTTPS = m.client.HTTPS(e.conn.Addr())
 		m.loginBackoff(e, d)
 		if err != nil {
 			return
@@ -912,6 +931,8 @@ func (m *Devices) refreshStatus(ctx context.Context, e *entry) {
 	}
 	m.apply(e, func(d *model.Device) {
 		d.Status, d.Error = statusOf(err)
+		d.Cert = certOf(err)
+		_, d.HTTPS = m.client.HTTPS(e.conn.Addr())
 		m.loginBackoff(e, d)
 		if err != nil {
 			return

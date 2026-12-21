@@ -13,6 +13,7 @@ package shelly
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -116,29 +117,77 @@ func ParseInfo(b []byte) (Info, error) {
 
 // Client holds the HTTP client shared by all devices.
 type Client struct {
-	HTTP *http.Client
+	HTTP  *http.Client // device requests; HTTPS certificates are checked by Trust
+	Trust *Trust
+	look  *http.Client // GET /shelly only, before a certificate is trusted (P36-5)
+
+	mu      sync.Mutex
+	tlsAddr map[string]string // "ip:port" → the HTTPS "ip:port" it redirected to
 }
 
-// NewClient returns a client with sensible LAN timeouts.
+// NewClient returns a client with sensible LAN timeouts and a Trust without
+// pins; replace Trust before the first request to keep pins.
 func NewClient() *Client {
-	tr := &http.Transport{
-		DialContext:         (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
-		MaxIdleConnsPerHost: 2,
-		IdleConnTimeout:     5 * time.Minute, // ShellyScanner: setDestinationIdleTimeout(300_000)
-		DisableCompression:  true,
+	c := &Client{Trust: NewTrust(nil, nil), tlsAddr: map[string]string{}}
+	transport := func() *http.Transport {
+		return &http.Transport{
+			DialContext:         (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
+			TLSHandshakeTimeout: 10 * time.Second,
+			MaxIdleConnsPerHost: 2,
+			IdleConnTimeout:     5 * time.Minute, // ShellyScanner: setDestinationIdleTimeout(300_000)
+			DisableCompression:  true,
+		}
 	}
-	return &Client{HTTP: &http.Client{Transport: tr, Timeout: 15 * time.Second}}
+	verified := transport()
+	verified.DialTLSContext = c.dialTLS // certificates checked by Trust
+	look := transport()
+	look.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} // GET /shelly only, nothing secret sent
+	c.HTTP = &http.Client{Transport: verified, Timeout: 15 * time.Second, CheckRedirect: c.checkRedirect}
+	c.look = &http.Client{Transport: look, CheckRedirect: c.checkRedirect}
+	return c
+}
+
+// checkRedirect follows a device's redirect and remembers an HTTPS address.
+func (c *Client) checkRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= 5 {
+		return errors.New("too many redirects")
+	}
+	from := via[0].URL
+	if from.Scheme == "http" && req.URL.Scheme == "https" {
+		port := req.URL.Port()
+		if port == "" {
+			port = "443"
+		}
+		addr := from.Host
+		if from.Port() == "" {
+			addr = net.JoinHostPort(from.Hostname(), "80")
+		}
+		c.noteRedirect(addr, req.URL.Hostname(), port)
+	}
+	return nil
+}
+
+// netError turns a request failure into a CertError (as it is) or an OfflineError;
+// a failure on an HTTPS address forgets it (the device may be back on plain HTTP).
+func (c *Client) netError(addr string, err error) error {
+	if ce, ok := IsCertError(err); ok {
+		return ce
+	}
+	c.forgetHTTPS(addr)
+	return &OfflineError{err}
 }
 
 // Probe asks addr ("ip:port") for /shelly without authentication or pacing.
 // Used by discovery; returns ErrNotShelly or an OfflineError when appropriate.
+// A device on HTTPS answers too before its certificate is trusted: /shelly is
+// public and nothing secret is sent (DECISIONS P36-5).
 func (c *Client) Probe(ctx context.Context, addr string, timeout time.Duration) (Info, []byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/shelly", nil)
-	resp, err := c.HTTP.Do(req)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, c.URL(addr, "/shelly", false), nil)
+	resp, err := c.look.Do(req)
 	if err != nil {
-		return Info{}, nil, &OfflineError{err}
+		return Info{}, nil, c.netError(addr, err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
@@ -238,7 +287,7 @@ func (d *Conn) GetJSON(ctx context.Context, path string, v any) error {
 }
 
 func (d *Conn) do(ctx context.Context, path, auth string) ([]byte, int, http.Header, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+d.addr+path, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, d.client.URL(d.addr, path, false), nil)
 	if err != nil {
 		return nil, 0, nil, err
 	}
@@ -247,7 +296,7 @@ func (d *Conn) do(ctx context.Context, path, auth string) ([]byte, int, http.Hea
 	}
 	resp, err := d.client.HTTP.Do(req)
 	if err != nil {
-		return nil, 0, nil, &OfflineError{err}
+		return nil, 0, nil, d.client.netError(d.addr, err)
 	}
 	defer resp.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))

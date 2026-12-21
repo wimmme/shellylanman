@@ -214,7 +214,7 @@ func (m *Devices) LogStream(ctx context.Context, id string, line func(json.RawMe
 	if e.conn == nil || e.info.Gen == 0 {
 		return errors.New("live logs exist for Gen2+ devices only")
 	}
-	u := "ws://" + e.conn.Addr() + "/debug/log"
+	u := m.client.URL(e.conn.Addr(), "/debug/log", true)
 	if cred := m.credentialsFor(e.dev.ID); cred != nil && e.info.AuthG2 {
 		q, err := wsLogAuth(ctx, m.client, e.conn.Addr(), cred.Password)
 		if err != nil {
@@ -223,7 +223,7 @@ func (m *Devices) LogStream(ctx context.Context, id string, line func(json.RawMe
 		u += "?" + q
 	}
 	dctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	c, _, err := websocket.Dial(dctx, u, nil)
+	c, _, err := websocket.Dial(dctx, u, &websocket.DialOptions{HTTPClient: m.client.WS()})
 	cancel()
 	if err != nil {
 		return fmt.Errorf("connect to device log: %w", err)
@@ -246,7 +246,7 @@ func (m *Devices) LogStream(ctx context.Context, id string, line func(json.RawMe
 // "auth.username=admin&auth.realm=…&auth.response=…" with the JSON-RPC
 // response formula (ha2 = sha256("dummy_method:dummy_uri")).
 func wsLogAuth(ctx context.Context, c *shelly.Client, addr, password string) (string, error) {
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+"/debug/log", nil)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, c.URL(addr, "/debug/log", false), nil)
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return "", &shelly.OfflineError{Err: err}

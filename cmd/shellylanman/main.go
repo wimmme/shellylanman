@@ -97,6 +97,9 @@ func run(log *slog.Logger, logs *logbuf.Buffer, port, dataDir string, origins []
 	devices := service.NewDevices(st, shelly.NewClient(), func(typ string, data any) {
 		h.Broadcast(hub.Event{Type: typ, Data: data})
 	}, log)
+	if err := devices.LoadTrust(); err != nil { // a stored CA that no longer parses: devices fall back to their pins
+		log.Error("device certificates: the CA in the settings is not used", "err", err)
+	}
 	updates := update.New(st, version.Version, func(s update.Status) { h.Broadcast(hub.Event{Type: "update.status", Data: s}) })
 	if supervisor.FromEnv() != nil { // a Home Assistant app is updated through Home Assistant: look at the app's releases
 		updates.HomeAssistantApp()

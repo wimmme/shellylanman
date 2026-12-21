@@ -52,4 +52,11 @@ gen3/DimmerG3 Living room
 gen3/I4G3 Kitchen switch
 gen3/MiniPMG3 Heat pump
 EOF
+# With SIM_TLS=1 (check-certs.py) one more device behaves like one with enhanced_security:
+# 127.0.0.14 redirects to HTTPS with a self-signed certificate (DECISIONS §46).
+if [ "${SIM_TLS:-}" = 1 ]; then
+  mkdir -p /tmp/fx/14 && cp -r testdata/gen2/Plus1/. /tmp/fx/14/
+  sed -i -e "s/AABBCC000001/AABBCC00000E/g" -e "s/aabbcc000001/aabbcc00000e/g" -e "s/AA:BB:CC:00:00:01/AA:BB:CC:00:00:0E/g" -e 's/"Test"/"Front door"/g' /tmp/fx/14/*
+  /tmp/sim -tls -addr 127.0.0.14 -port 80 /tmp/fx/14 &
+fi
 wait

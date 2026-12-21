@@ -118,4 +118,5 @@ type settingsPatch struct {
 	UpdateCheck  *string                 `json:"updateCheck"`
 	SkipVersion  *string                 `json:"skipVersion"`
 	Firmware     *store.FirmwareSettings `json:"firmware"`
+	TLS          *store.TLSSettings      `json:"tls"`
 }
