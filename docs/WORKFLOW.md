@@ -109,6 +109,10 @@ format; insert new keys next to related ones.
 Only on the maintainer's explicit go. Order: ShellyLanMan first (its image is the
 base of the app), then `shellylanman-ha`.
 
+**First, always:** `gh pr list` in both repositories. Open pull requests (Dependabot and
+others) are merged before the release, then checked with everything else, so they ship
+with it instead of waiting for the next one.
+
 **ShellyLanMan**
 
 1. `CHANGELOG.md`: turn `[Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD` with a short
