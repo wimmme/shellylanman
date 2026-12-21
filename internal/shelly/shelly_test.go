@@ -177,3 +177,22 @@ func TestDigestHeaderQuotesDeviceValues(t *testing.T) {
 		t.Fatalf("header = %s", h)
 	}
 }
+
+// Firmware 2.x answers 429 while it is locked after failed logins (also to the right
+// password): that counts as a refused login, so polling backs off (hardware test
+// 2026-12-21, Plug S Gen3 2.2.0).
+func TestLockedDeviceIsARefusedLogin(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusTooManyRequests)
+		w.Write([]byte("Too Many Requests"))
+	}))
+	defer srv.Close()
+	c := NewClient().Conn(strings.TrimPrefix(srv.URL, "http://"), false)
+	c.SetCredentials(&Credentials{Password: "pw"})
+	if _, err := c.Get(context.Background(), "/rpc/Shelly.GetStatus"); !errors.Is(err, ErrLocked) || !errors.Is(err, ErrUnauthorized) {
+		t.Fatalf("GET: %v", err)
+	}
+	if _, err := c.Call(context.Background(), "Switch.Set", nil); !errors.Is(err, ErrLocked) || !errors.Is(err, ErrUnauthorized) {
+		t.Fatalf("POST: %v", err)
+	}
+}

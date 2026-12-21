@@ -101,3 +101,11 @@ func countRequests(n *atomic.Int32, next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+// A device locked after failed logins (HTTP 429) is a refused login, not an error: the
+// wait keeps growing instead of starting again (hardware test 2026-12-21).
+func TestLockedDeviceKeepsTheLoginWait(t *testing.T) {
+	if s, _ := statusOf(shelly.ErrLocked); s != model.StatusLogin {
+		t.Fatalf("status %s, want login", s)
+	}
+}

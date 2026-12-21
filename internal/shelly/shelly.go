@@ -31,6 +31,10 @@ const Pacing = 59 * time.Millisecond
 var (
 	// ErrUnauthorized: the device needs (other) credentials.
 	ErrUnauthorized = errors.New("unauthorized")
+	// ErrLocked: the device answers 429 Too Many Requests: firmware 2.x locks itself for
+	// a while after failed logins (for every client, with or without the right password).
+	// It counts as a refused login, so the caller backs off instead of adding to the lock.
+	ErrLocked = fmt.Errorf("locked after failed logins (HTTP 429): %w", ErrUnauthorized)
 	// ErrNotShelly: the address answered, but not like a Shelly.
 	ErrNotShelly = errors.New("not a Shelly device")
 )
@@ -269,6 +273,8 @@ func (d *Conn) Get(ctx context.Context, path string) ([]byte, error) {
 		return b, apiErrorInBody(b)
 	case status == http.StatusUnauthorized:
 		return nil, ErrUnauthorized
+	case status == http.StatusTooManyRequests:
+		return nil, ErrLocked
 	default:
 		return nil, apiErrorFrom(status, b)
 	}

@@ -68,6 +68,8 @@ func (d *Conn) Call(ctx context.Context, method string, params any) (json.RawMes
 	case http.StatusOK:
 	case http.StatusUnauthorized:
 		return nil, ErrUnauthorized
+	case http.StatusTooManyRequests:
+		return nil, ErrLocked
 	default:
 		if len(b) == 0 {
 			return nil, &APIError{HTTPStatus: status}

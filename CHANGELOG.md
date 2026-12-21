@@ -19,6 +19,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   Their LED strip and IR codes are not shown or controlled yet.
 
 ### Fixed
+- A Shelly with firmware 2.x that locked itself after wrong passwords (it answers *Too Many Requests*) showed as
+  *error* and was asked again at once, which kept it locked, also for your own login. It now shows as *not logged*
+  (password refused) and is asked again after 30 s, 1 min, 2 min and then every 5 minutes.
 - A device with the status *not logged* got a row as high as the screen on the Devices page (a style of the login
   page also applied to its status label).
 - Restoring a backup of a Gen2 or newer device also sets RPC over UDP (address and port) and the web interface's data,

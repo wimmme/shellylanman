@@ -874,3 +874,16 @@ signed by unknown authority*). See `docs/roadmap.md` §1.2. ShellyScanner has no
 | P36-5 | **Before trust only `GET /shelly`** (no credentials) is sent to an untrusted certificate, so the device can be listed and named; nothing else and never a password | A device must be visible to be trusted |
 | P36-6 | **Pins are kept in `/data/certpins.json`** (not secret) and listed in Settings → Security with *Forget*; the CA in `settings.json`. No MCP tool trusts a certificate: that is the user's decision in the UI or REST API | A security decision stays with the person |
 | P36-7 | **Not now**: uploading certificates to devices (`Shelly.PutHTTPServerCert`…), switching `enhanced_security`, firmware from this server to an HTTPS-only device (untested) | Roadmap §1.4 out of scope / to test |
+
+## 47. A locked device counts as a refused login (2026-12-21, Wim: "doe maar")
+
+Hardware test on the ShellyTestPlug (Plug S Gen3, 2.2.0, enhanced security, a password set;
+`docs/hardware-tests.md`): after about four wrong logins the device answers
+`429 Too Many Requests` to **every** client, also to the right password, for about 15 s,
+then 26 s, up to about 5 min; requests during the lock keep it locked. ShellyLanMan 1.3.0
+showed such a device as *error* (`device HTTP 429`), and that answer restarted the waits of
+P33-1, so it kept asking: the owner's own login failed about one time in six.
+
+| # | Decision | Why |
+|---|---|---|
+| P37-1 | **HTTP 429 from a device is a refused login** (`shelly.ErrLocked`, wraps `ErrUnauthorized`): status *login*, `loginRefused`, and the waits of P33-1 keep growing (30 s, 1 min, 2 min, 5 min) | the same robustness as P33-1; measured after the change: status stays *login*, the waits grow, the device is locked only briefly after each of ShellyLanMan's tries |
