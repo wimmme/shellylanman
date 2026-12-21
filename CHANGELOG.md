@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-21
+
+Shellys that speak HTTPS only (firmware 2.0 and newer with enhanced security) are supported, with a choice of which
+certificates to trust; a Shelly locked after wrong passwords is no longer kept locked; the new devices of
+ShellyScanner 1.3.5 beta.
+
 ### Added
 - Devices that speak HTTPS only (firmware 2.0 and newer with enhanced security, GitHub issue #18): ShellyLanMan
   notices the redirect to HTTPS by itself and uses HTTPS and secure WebSockets for such a device. Its certificate is
