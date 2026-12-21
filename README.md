@@ -276,6 +276,35 @@ The passwords are stored encrypted in `/data` and never sent back to the browser
 the Home Assistant integration, *Add Shellys to Home Assistant* passes them on to Home
 Assistant's Shelly integration, so you do not type them twice.
 
+### Shellys that speak HTTPS only
+
+Shellys with firmware 2.0 or newer and *enhanced security* on (shipped that way, or
+switched on by hand) send every plain HTTP request on to HTTPS. ShellyLanMan notices this
+by itself and then uses HTTPS and secure WebSockets for that device; nothing to set per
+device. What it trusts is set in **Settings → Security → Device certificates**:
+
+- **Trust a device's certificate the first time it is seen** — on by default. The
+  certificate the device shows at the first contact is remembered (its SHA-256
+  fingerprint, per address). Switched off, every new HTTPS device gets the status
+  **certificate** and waits until you trust it.
+- **Own certificate authority** — paste the PEM of your own CA (for example the
+  [mkcert](https://github.com/FiloSottile/mkcert) root, `rootCA.pem`) when you load your
+  own certificates on the Shellys. Every device certificate it signed is trusted without
+  asking and without a remembered fingerprint.
+- **Trusted certificates** — the list of remembered fingerprints, with *Forget*.
+
+A **changed certificate is never trusted by itself**, whatever the setting: the device gets
+the status *certificate*, the Devices page shows a banner, and **Certificate…** (select the
+device) shows the certificate it shows now next to the one trusted until now. Compare the
+fingerprint and press *Trust* only when you know why it changed (a new certificate loaded,
+a factory reset). The same through the REST API: `POST /api/v1/devices/{id}/certificate`
+with `confirm: true` and the fingerprint, `GET /api/v1/certificates`,
+`DELETE /api/v1/certificates/{ip}`.
+
+Loading certificates on the Shellys themselves (`Shelly.PutHTTPServerCert`/`…Key` and a
+reboot) is not done by ShellyLanMan; see Shelly's guide *Setting up HTTPS on your Shelly
+device*.
+
 ### What is stored in `/data`
 
 | File | Content |
@@ -286,6 +315,7 @@ Assistant's Shelly integration, so you do not type them twice.
 | `archive.json` | Device archive: known devices, last address, notes and keywords |
 | `deferred.json` | Deferred tasks for offline devices (passwords encrypted) |
 | `sessions.json` | Logged-in browsers when a UI password is set (only hashes of the session ids) |
+| `certpins.json` | Trusted certificates of HTTPS devices: address, SHA-256 fingerprint, subject, validity |
 | `backups/<device>/*.sbk` | Device backups (newest N per device, setting) |
 | `firmware/` | Verified firmware files of the local download (cache) |
 | `logs/shellylanman.log*` | ShellyLanMan's log (as on the Log page and in the container log), 5 files of 1 MB at most |
@@ -320,7 +350,8 @@ Everything ShellyScanner does, in the browser, and pages that work together:
 - **Discovery** by mDNS (all interfaces or one), IP-range scan or offline, Gen1 to
   Gen4, Pro, BLU devices through their gateways (also the ones a gateway only relays,
   with a wizard that identifies their model), range-extender clients, protected
-  devices, an archive of known devices with notes and keywords.
+  devices, devices that speak HTTPS only (enhanced security, firmware 2.0+), an archive of
+  known devices with notes and keywords.
 - **Devices table** with all columns, filters, views, device information, live logs,
   controls (relays, rollers, lights, thermostats, …), reboot, CSV export and print.
 - **Configuration** of one or many devices (Wi-Fi, login, MQTT, NTP, cloud, …), the
@@ -466,6 +497,9 @@ Questions, ideas, feedback: the [thread on the Home Assistant Community](https:/
   Forgotten: see [Forgotten password](#forgotten-password).
 - **Secrets at rest** — device and Wi-Fi passwords are encrypted in `/data` with
   AES-256-GCM; they are never sent back to the browser.
+- **HTTPS devices** — the certificate is checked on every connection (your own CA, or the
+  fingerprint remembered at the first contact); a changed certificate waits for you. See
+  [Shellys that speak HTTPS only](#shellys-that-speak-https-only).
 - **Browser protection** — same-origin checks on every state-changing request and the
   WebSocket, a strict Content Security Policy, no third-party scripts or fonts.
 - **Destructive actions** (reboot, restore, firmware update, port change) always ask

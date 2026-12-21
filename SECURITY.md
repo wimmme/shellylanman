@@ -11,7 +11,10 @@ Only the latest release receives fixes.
 ## How ShellyLanMan is meant to be run
 
 ShellyLanMan is a LAN tool. It talks to your Shelly devices over plain HTTP
-(that is how Shelly devices work locally) and can change their configuration.
+(that is how Shelly devices work locally), or over HTTPS to a device with enhanced
+security (firmware 2.0+), and can change their configuration. An HTTPS device's
+certificate is trusted through your own CA or remembered at the first contact (a
+setting); a changed certificate is never trusted without you.
 
 - **Do not expose it to the internet.** If you need remote access, put it behind
   a reverse proxy with TLS **and** authentication.

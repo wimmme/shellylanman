@@ -59,13 +59,13 @@ not covered. For devices on firmware 2.0 and newer:
 
 ### 1.3 Where ShellyLanMan is exposed
 
-ShellyLanMan talks to devices over `http://` and `ws://` only
-(`internal/shelly/rpc.go`, `shelly.go`, `stream.go`, `internal/service/firmware.go`,
-`internal/service/info.go`). For a device shipped with 2.0+:
+Up to 1.3.0 ShellyLanMan talked to devices over `http://` and `ws://` only. For a device
+shipped with 2.0+:
 
-1. **Connecting**: Go follows the HTTP redirect, but the TLS check fails on Shelly's CA;
-   a WebSocket does not follow a redirect. Discovery (IP scan, mDNS), polling, script
-   logs and the firmware update's wait for the device would not work.
+1. ~~**Connecting**~~ (done 2026-12-21, 1.4.0, DECISIONS §46): the redirect to HTTPS is
+   learned per address; HTTPS and `wss://` are used for that device everywhere (discovery,
+   polling, live logs, firmware progress); the certificate is trusted through an own CA or
+   pinned at the first contact (a setting), a changed one waits for the user.
 2. **Lockout**: a device that is polled with missing or wrong credentials locks itself,
    and with it the user's own browser. How often ShellyLanMan retries after a 401
    (polling, rescan, BLU relays, deferred tasks, MCP) is not checked yet.
@@ -84,9 +84,14 @@ There is a precedent in the code for item 1: `internal/firmware/firmware.go` pin
 |---|---|---|
 | 1 | **Find out first, no code**: read and test a device shipped with 2.0+ (or one with `enhanced_security` on): what the redirect does, Bluetooth/BTHome, the lockout, firmware from this server. Real devices only with the maintainer's say-so | no |
 | 2 | ~~**Do not hammer on 401**~~ (done 2026-11-26, DECISIONS §43): back off after an unauthorised answer, show that the device asks for a password. Check every place that retries | no (robustness) |
-| 3 | **HTTPS/WSS support**: `https://` and `wss://` to devices, trust the device certificate on first use and remember it (as the firmware download does), try port 443 in discovery; maybe import Shelly's CA chain once published | yes — ask |
+| 3 | ~~**HTTPS/WSS support**~~ (done 2026-12-21, 1.4.0, DECISIONS §46, GitHub issue #18). Left: import Shelly's own CA chain once Shelly publishes it, so factory certificates are trusted without a pin | yes — ask |
 | 4 | ~~**The firmware update's "reboot needed"**~~ (done 2026-11-26, see 1.2): compare what the UI shows with `Sys.GetStatus` (`restart_required`, `available_updates`) and how `internal/service/firmware.go` decides *done*; see the 2026-10-06 observation | no |
 | 5 | **Show `provision`** in the Checklist, and a hint "no password yet, the setup window ends" | yes — ask |
+
+**Goal:** when items 1, 3 (Shelly's CA) and 5 are done and the open questions of 1.3
+(lockout, setup window, Bluetooth, firmware from this server) are answered on a device
+shipped with 2.0+, ShellyLanMan is fully at home with firmware 2.0 / EU RED; the
+maintainer's idea is to call that release ShellyLanMan 2.0.
 
 Out of scope unless asked: managing certificates or a private CA on the devices
 (`Shelly.PutHTTPServerCert` and friends) — that is a write to the device's security
