@@ -345,3 +345,11 @@ removed afterwards) and the dev app `local_shellylanman_dev` on `ha-test`.
 | Integration sensor, dev app with the CA removed and ask-first on | ShellyLanMan status *certificate* → `sensor.shellytestplug_shellylanman_status` = `certificate`; CA restored → online |
 | Clean-up | test entries removed from `ha-test`, its own ShellyLanMan entry reloaded (1.3.0 still shows the plug offline, as expected); plug: password removed, `enhanced_security` on, firmware 2.2.2-beta1, switch off |
 | Not tested | a device **shipped** with 2.0+: the 15-minute setup window, Bluetooth off after setup (BTHome) |
+
+## Release 1.4.0 (2026-12-21, `ha-test`)
+
+| Check | Result |
+|---|---|
+| Release workflows | ShellyLanMan v1.4.0 (*Publish image*, *Test*), app 1.4.0 (*App*), integration 1.2.0 (*Integration*, tests on Home Assistant 2026.9.4 and the newest phcc 0.13.375): all green |
+| App 1.3.0 → 1.4.0 on `ha-test`, through the store | updated; log `starting ShellyLanMan version=v1.4.0 commit=63835f9` |
+| Integration 1.2.0 (copied, HA restarted) | entry `loaded`; version sensor `v1.4.0`; 29 online, 1 offline; the ShellyTestPlug (HTTPS only) `online` (trusted on first contact) |
