@@ -373,3 +373,11 @@ regressions. Test container with the new build on dockerhostvm (port 3199/3198, 
 | Simulated `Pro3EMM` (shellysim) | type *Shelly Pro 3EM (Matter)*, readings as a Pro 3EM; backup ok; restore check: no warnings |
 | Shelly's update index | `updates.shelly.cloud/update/Pro3EMM` exists ("Pro 3 EM with Matter", add-on variant `Pro3EMMProAddon`); ShellyLanMan's firmware index for the simulated device: key `Pro3EMM`, latest 2.2.1 |
 | Not tested | a real `Pro3EMM` (asked the reporter of #21 to test 1.4.2) |
+
+## Release 1.4.2 (2026-12-22, `ha-test`)
+
+| Check | Result |
+|---|---|
+| Before the release | open pull requests checked (WORKFLOW §5): none; `verify.sh` OK |
+| Release workflows | ShellyLanMan v1.4.2 (*Publish image*, *Test*), app 1.4.2 (*App*, *Integration*): all green |
+| App 1.4.1 → 1.4.2 on `ha-test`, through the store | updated; log `starting ShellyLanMan version=v1.4.2 commit=fae40b7`; 28 online, 3 archived (Grondwaterpomp, WarmtepompZwembad, and the ShellyTestPlug, which was already offline before the update); the Pro 3EM *Laadpaal* online as *Shelly Pro 3EM* with its readings |
