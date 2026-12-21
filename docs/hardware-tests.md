@@ -326,3 +326,22 @@ rotated afterwards.
 | Local updates to Shelly 2.2.0 (Wim, 1.1.0) | DimmerG3 ×4 2.0.3 → 2.2.0 ok; Dimmer0110VPMG3 and ProRGBWWPM back on 2.0.3 first (*unchanged*), ok after a second update (2.2.0 repartitions space-constrained devices); PlusUni, Pro3EM, PlusRGBWPM refused: Shelly's index answered HTTP 408, kept for 6 h (fixed in 1.2.0) |
 | ShellyTestPlug (Plug S Gen3) | download over weak Wi-Fi took over an hour (`ota_progress` 83 % seen read-only on its WebSocket); 1.1.0 stopped following it after 15 min and 5 dropped connections (fixed in 1.2.0); the first update then went through |
 | App 1.1.0 → 1.2.0 on `ha-test` (Home Assistant 2026.11.0) | updated; log `starting ShellyLanMan version=v1.2.0` |
+
+## HTTPS devices, lockout, firmware and Home Assistant with enhanced security (2026-12-21, ShellyTestPlug, `ha-test`)
+
+ShellyTestPlug (Plug S Gen3, 192.168.0.150): own certificate (mkcert) and `enhanced_security: true`,
+so every plain HTTP request is redirected to HTTPS. Test container on dockerhostvm (port 3198,
+removed afterwards) and the dev app `local_shellylanman_dev` on `ha-test`.
+
+| Check | Result |
+|---|---|
+| Trust on first contact, own CA, ask-first, wrong `confirm`/fingerprint, changed certificate (second mkcert certificate + reboot), Trust in the browser | as designed (DECISIONS §46); details in the commit of 4a29e6c/6f3ff74 |
+| Lockout (password set, 2.2.0): wrong logins with curl | after ~4 wrong logins `429 Too Many Requests` to **every** client (also another IP, also the right password); unlocked after ~15 s, then ~26 s; tries during the lock keep it locked (after a burst it took ~6 min without any try) |
+| ShellyLanMan 1.4.0-dev with a wrong device password, before the fix | status *error* (`device HTTP 429`), the login waits restarted: the owner's own login failed 4 of 24 and 3 of 18 times |
+| The same after DECISIONS P37-1 (429 = refused login) | status *login*, `loginRefused`, retries after 30 s, 1 min, 2 min, 5 min (measured); the owner's login fails only in the ~20 s after each of ShellyLanMan's tries |
+| Firmware through ShellyLanMan (local mode), 2.2.0 → 2.2.2-beta1, enhanced security on | works: the device fetched `http://192.168.0.12:3198/fw/…` (plain http is allowed for the download), progress over `wss://` (0 → 100 % in 27 min, weak Wi-Fi), back online after 9 s with the same certificate, `firmware.result ok` |
+| Home Assistant's Shelly integration (`ha-test`, HA 2026.11), by hand: host 192.168.0.150, **port 80**, verify SSL off | entry `loaded`, entities with values, switch on/off from HA works (`source: WS_in`): aioshelly follows the device to HTTPS by itself |
+| *Add Shellys to Home Assistant* (integration with status *certificate*, second ShellyLanMan entry on the dev app) | the plug offered (discovered by Home Assistant), *added*, entry `loaded`, switching from HA works |
+| Integration sensor, dev app with the CA removed and ask-first on | ShellyLanMan status *certificate* → `sensor.shellytestplug_shellylanman_status` = `certificate`; CA restored → online |
+| Clean-up | test entries removed from `ha-test`, its own ShellyLanMan entry reloaded (1.3.0 still shows the plug offline, as expected); plug: password removed, `enhanced_security` on, firmware 2.2.2-beta1, switch off |
+| Not tested | a device **shipped** with 2.0+: the 15-minute setup window, Bluetooth off after setup (BTHome) |

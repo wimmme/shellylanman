@@ -66,15 +66,18 @@ shipped with 2.0+:
    learned per address; HTTPS and `wss://` are used for that device everywhere (discovery,
    polling, live logs, firmware progress); the certificate is trusted through an own CA or
    pinned at the first contact (a setting), a changed one waits for the user.
-2. **Lockout**: a device that is polled with missing or wrong credentials locks itself,
-   and with it the user's own browser. How often ShellyLanMan retries after a 401
-   (polling, rescan, BLU relays, deferred tasks, MCP) is not checked yet.
+2. ~~**Lockout**~~ (tested 2026-12-21, DECISIONS §43 and §47): after a few wrong logins the
+   device answers 429 to every client, up to about 5 minutes; ShellyLanMan treats 429 as a
+   refused login and waits 30 s, 1 min, 2 min, then 5 min.
 3. **Setup window**: a new device left without a password for more than 15 minutes is
    unreachable. A stored device password becomes the norm, not the exception.
 4. **Bluetooth**: unknown whether "off after setup" also ends receiving BTHome. It decides
    whether the Checklist's Bluetooth column, relayed BLU rows and *Identify BLU devices* keep working.
-5. **Firmware from this server** (QR code, local firmware): the device fetches over
-   `http://` from ShellyLanMan; unknown whether 2.0+ still allows that.
+5. ~~**Firmware from this server**~~ (tested 2026-12-21 with enhanced security on): the
+   device still fetches over `http://` from ShellyLanMan; progress comes over `wss://`.
+6. ~~**Home Assistant**~~ (tested 2026-12-21): Home Assistant's Shelly integration follows the
+   device to HTTPS by itself (port 80 given, no certificate check); *Add Shellys to Home
+   Assistant* works for such a device.
 
 There is a precedent in the code for item 1: `internal/firmware/firmware.go` pins a certificate.
 
@@ -82,14 +85,14 @@ There is a precedent in the code for item 1: `internal/firmware/firmware.go` pin
 
 | # | Item | New beyond ShellyScanner? |
 |---|---|---|
-| 1 | **Find out first, no code**: read and test a device shipped with 2.0+ (or one with `enhanced_security` on): what the redirect does, Bluetooth/BTHome, the lockout, firmware from this server. Real devices only with the maintainer's say-so | no |
+| 1 | **Find out first, no code**: the redirect, the lockout, firmware from this server and Home Assistant are tested (2026-12-21, a device with `enhanced_security` switched on). Left, on a device **shipped** with 2.0+: the setup window and Bluetooth/BTHome. Real devices only with the maintainer's say-so | no |
 | 2 | ~~**Do not hammer on 401**~~ (done 2026-11-26, DECISIONS §43): back off after an unauthorised answer, show that the device asks for a password. Check every place that retries | no (robustness) |
 | 3 | ~~**HTTPS/WSS support**~~ (done 2026-12-21, 1.4.0, DECISIONS §46, GitHub issue #18). Left: import Shelly's own CA chain once Shelly publishes it, so factory certificates are trusted without a pin | yes — ask |
 | 4 | ~~**The firmware update's "reboot needed"**~~ (done 2026-11-26, see 1.2): compare what the UI shows with `Sys.GetStatus` (`restart_required`, `available_updates`) and how `internal/service/firmware.go` decides *done*; see the 2026-10-06 observation | no |
 | 5 | **Show `provision`** in the Checklist, and a hint "no password yet, the setup window ends" | yes — ask |
 
 **Goal:** when items 1, 3 (Shelly's CA) and 5 are done and the open questions of 1.3
-(lockout, setup window, Bluetooth, firmware from this server) are answered on a device
+(setup window, Bluetooth) are answered on a device
 shipped with 2.0+, ShellyLanMan is fully at home with firmware 2.0 / EU RED; the
 maintainer's idea is to call that release ShellyLanMan 2.0.
 

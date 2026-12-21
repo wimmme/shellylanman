@@ -272,6 +272,11 @@ ShellyLanMan knows their password:
   *Login* for a device that is not logged in): its own password, which wins over the
   default.
 
+Shellys with firmware 2.x lock themselves for a while after wrong passwords (for every
+client, also your own browser). A device that refuses the password, or is locked, is
+therefore asked again only after 30 s, 1 min, 2 min and then every 5 minutes; *Reload* or
+*Login* asks at once.
+
 The passwords are stored encrypted in `/data` and never sent back to the browser. With
 the Home Assistant integration, *Add Shellys to Home Assistant* passes them on to Home
 Assistant's Shelly integration, so you do not type them twice.
@@ -300,6 +305,9 @@ fingerprint and press *Trust* only when you know why it changed (a new certifica
 a factory reset). The same through the REST API: `POST /api/v1/devices/{id}/certificate`
 with `confirm: true` and the fingerprint, `GET /api/v1/certificates`,
 `DELETE /api/v1/certificates/{ip}`.
+
+Firmware updates through ShellyLanMan and *Add Shellys to Home Assistant* work for these
+devices too (Home Assistant's Shelly integration follows the device to HTTPS by itself).
 
 Loading certificates on the Shellys themselves (`Shelly.PutHTTPServerCert`/`…Key` and a
 reboot) is not done by ShellyLanMan; see Shelly's guide *Setting up HTTPS on your Shelly
