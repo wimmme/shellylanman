@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-21
+
+Newer Shelly Pro 3EM units (Pro 3EM with Matter) are recognised. Nothing else changes.
+
 ### Fixed
 - Newer Shelly Pro 3EM units (Pro 3EM with Matter, app `Pro3EMM`) are recognised as
   *Shelly Pro 3EM (Matter)* with their readings, instead of *Generic G2* (#21).
