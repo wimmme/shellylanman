@@ -353,3 +353,10 @@ removed afterwards) and the dev app `local_shellylanman_dev` on `ha-test`.
 | Release workflows | ShellyLanMan v1.4.0 (*Publish image*, *Test*), app 1.4.0 (*App*), integration 1.2.0 (*Integration*, tests on Home Assistant 2026.9.4 and the newest phcc 0.13.375): all green |
 | App 1.3.0 → 1.4.0 on `ha-test`, through the store | updated; log `starting ShellyLanMan version=v1.4.0 commit=63835f9` |
 | Integration 1.2.0 (copied, HA restarted) | entry `loaded`; version sensor `v1.4.0`; 29 online, 1 offline; the ShellyTestPlug (HTTPS only) `online` (trusted on first contact) |
+
+## Release 1.4.1 (2026-12-21, `ha-test`)
+
+| Check | Result |
+|---|---|
+| Before the release | open pull requests checked (WORKFLOW §5): Dependabot #19 (coder/websocket 1.8.17) and #20 (TypeScript 7.1.2) merged; `verify.sh` OK; `check-certs.py` with the HTTPS simulator (wss) all ok, no CSP refusals |
+| App 1.4.0 → 1.4.1 on `ha-test`, through the store | updated; log `starting ShellyLanMan version=v1.4.1 commit=6aa64d5`; after a minute 29 online, 1 offline (as before); the ShellyTestPlug (HTTPS only) `online` |
