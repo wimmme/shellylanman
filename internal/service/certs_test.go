@@ -106,3 +106,28 @@ func TestCAInSettingsMustParse(t *testing.T) {
 		t.Fatal("a CA that is no PEM certificate was taken")
 	}
 }
+
+// A device trusted only through the CA waits for the user as soon as that CA is
+// removed, not at the next configuration read (seen on a Plug S Gen3).
+func TestHTTPSDeviceWaitsWhenItsCAIsRemoved(t *testing.T) {
+	addr, secure := startTLSSim(t, fixtureDir(t, "gen2/Plus1", nil))
+	ca := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: secure.Certificate().Raw}))
+	m, st, ctx := newService(t, func(s *store.Settings) { s.TLS.AskFirst = true; s.TLS.CA = ca })
+	if err := m.LoadTrust(); err != nil {
+		t.Fatal(err)
+	}
+	m.handle(ctx, addr, "shellyplus1", true)
+	all := m.List()
+	if len(all) != 1 {
+		t.Fatalf("devices: %+v", all)
+	}
+	id := all[0].ID
+	if dev := waitDevice(t, m, id, online); !dev.HTTPS || len(m.CertPins()) != 0 {
+		t.Fatalf("trusted through the CA, not pinned: %+v %+v", dev, m.CertPins())
+	}
+	st.Update(func(s *store.Settings) { s.TLS.CA = "" })
+	if err := m.TLSChanged(); err != nil {
+		t.Fatal(err)
+	}
+	waitDevice(t, m, id, func(d model.Device) bool { return d.Status == model.StatusCert })
+}

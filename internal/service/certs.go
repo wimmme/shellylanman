@@ -27,8 +27,9 @@ func (m *Devices) LoadTrust() error {
 	return m.TLSChanged()
 }
 
-// TLSChanged applies Settings → Security → Device certificates and reads the
-// devices waiting for a certificate decision again.
+// TLSChanged applies Settings → Security → Device certificates and reads every
+// HTTPS device again: one waiting for a decision may now be trusted, and one
+// trusted only through a CA that was removed is no longer.
 func (m *Devices) TLSChanged() error {
 	st := m.store.Settings().TLS
 	m.client.Trust.SetAskFirst(st.AskFirst)
@@ -39,7 +40,7 @@ func (m *Devices) TLSChanged() error {
 	m.mu.Lock()
 	var ids []string
 	for id, e := range m.devs {
-		if e.dev.Status == model.StatusCert {
+		if e.dev.Status == model.StatusCert || e.dev.HTTPS {
 			ids = append(ids, id)
 		}
 	}
