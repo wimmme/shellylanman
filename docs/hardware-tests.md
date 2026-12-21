@@ -360,3 +360,16 @@ removed afterwards) and the dev app `local_shellylanman_dev` on `ha-test`.
 |---|---|
 | Before the release | open pull requests checked (WORKFLOW §5): Dependabot #19 (coder/websocket 1.8.17) and #20 (TypeScript 7.1.2) merged; `verify.sh` OK; `check-certs.py` with the HTTPS simulator (wss) all ok, no CSP refusals |
 | App 1.4.0 → 1.4.1 on `ha-test`, through the store | updated; log `starting ShellyLanMan version=v1.4.1 commit=6aa64d5`; after a minute 29 online, 1 offline (as before); the ShellyTestPlug (HTTPS only) `online` |
+
+## Pro 3EM with Matter, app `Pro3EMM` (2026-12-21, GitHub issue #21)
+
+No `Pro3EMM` unit available: the new app is tested with a fixture (`testdata/gen2/Pro3EMM`, the Pro3EM
+fixture with the reporter's `Shelly.GetDeviceInfo` fields) and the existing Pro 3EM is checked for
+regressions. Test container with the new build on dockerhostvm (port 3199/3198, removed afterwards).
+
+| Check | Result |
+|---|---|
+| Real Pro 3EM (*Laadpaal*, 192.168.0.97, app `Pro3EM`, 2.2.1), read only | type *Shelly Pro 3EM*, three phases + neutral with all values, as in 1.4.1; backup ok; restore check from that backup: no warnings (nothing written); firmware row: 2.2.1, beta 2.2.2-beta2 |
+| Simulated `Pro3EMM` (shellysim) | type *Shelly Pro 3EM (Matter)*, readings as a Pro 3EM; backup ok; restore check: no warnings |
+| Shelly's update index | `updates.shelly.cloud/update/Pro3EMM` exists ("Pro 3 EM with Matter", add-on variant `Pro3EMMProAddon`); ShellyLanMan's firmware index for the simulated device: key `Pro3EMM`, latest 2.2.1 |
+| Not tested | a real `Pro3EMM` (asked the reporter of #21 to test 1.4.2) |
