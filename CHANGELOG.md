@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- A device that restarts (for example after a firmware update) and announces itself under a
+  name without its MAC no longer shows up twice: no unidentified *Generic* row in error is
+  added at the address of a device that is already listed.
+
 ## [1.4.2] - 2026-12-21
 
 Newer Shelly Pro 3EM units (Pro 3EM with Matter) are recognised. Nothing else changes.

@@ -900,3 +900,14 @@ the app either and shows these units as *Generic G2*; so did ShellyLanMan 1.4.1.
 | # | Decision | Why |
 |---|---|---|
 | P38-1 | **`Pro3EMM` and `Pro3EMMProAddon` are handled as a Pro 3EM** in the registry (type name *Shelly Pro 3EM (Matter)*, Pro device), the readings (three phases + neutral, Sensor Add-on) and backup/restore; the type id stays what the device reports, so firmware is looked up under its own app | the same device with another firmware; a name of its own keeps the two apart in the type column and in the access-point firmware wizard. A backup of one restores only onto the same app (`compatibleModels`), as for every other model. Tested with a fixture and against a real Pro 3EM (no Pro3EMM available) |
+
+## 49. No unidentified row next to a listed device (2026-12-23, Wim: "goed idee")
+
+After a firmware update the ShellyTestPlug (custom mDNS name `ShellyTestPlug`, no MAC in it)
+announced itself while it was still starting; the probe timed out and an unidentified row
+(`addr:192.168.0.150:80`, *Generic*, error) was added next to the listed plug. It only left when a
+retry (every 2 min) identified the plug, which with a flaky Wi-Fi took long.
+
+| # | Decision | Why |
+|---|---|---|
+| P39-1 | **An unidentified row is not added at an address where an identified device is listed** (one ShellyLanMan talks to: online, offline, login, searching; not a stored ghost). Rows already there leave when any identified device, also an unknown model (*Generic G2*), is created at that address | the address is that device; the row only stood in error next to it. Accepted (Wim): another, unidentifiable Shelly that takes the IP of a listed device that is away is not shown as an error row |

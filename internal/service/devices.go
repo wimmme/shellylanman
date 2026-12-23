@@ -511,6 +511,13 @@ func (m *Devices) upsert(e *entry) bool {
 		m.mu.Unlock()
 		return false
 	}
+	// An unidentified row for an address where an identified device is already
+	// listed (it announced itself under a name without a MAC while it restarted):
+	// the address is that device, the row would only stand in error next to it.
+	if unidentified(e.dev.ID) && m.identifiedAtLocked(e.dev.Address()) {
+		m.mu.Unlock()
+		return false
+	}
 	if exists {
 		if old.cancel != nil {
 			old.cancel()
@@ -524,13 +531,8 @@ func (m *Devices) upsert(e *entry) bool {
 	// its name held no MAC) is the same device: drop that row, or it would stay
 	// in error next to the identified one until a rescan.
 	var stale []string
-	if e.dev.Managed {
-		for id, o := range m.devs {
-			if strings.HasPrefix(id, "addr:") && !o.dev.Managed && o.dev.Address() == e.dev.Address() {
-				delete(m.devs, id)
-				stale = append(stale, id)
-			}
-		}
+	if e.conn != nil {
+		stale = m.dropUnidentifiedLocked(e.dev.Address())
 	}
 	m.dirty = true
 	run := m.run
@@ -549,6 +551,36 @@ func (m *Devices) upsert(e *entry) bool {
 		go m.poll(ctx, e)
 	}
 	return true
+}
+
+// unidentified: the ID of a row for an address, not a device (addUnmanaged).
+func unidentified(id string) bool { return strings.HasPrefix(id, "addr:") }
+
+// identifiedAtLocked reports whether an identified device (one ShellyLanMan
+// talks to, not a stored ghost) is listed at addr. Caller holds m.mu.
+func (m *Devices) identifiedAtLocked(addr string) bool {
+	for id, o := range m.devs {
+		if !unidentified(id) && o.conn != nil && o.dev.Status != model.StatusGhost && o.dev.Address() == addr {
+			return true
+		}
+	}
+	return false
+}
+
+// dropUnidentifiedLocked removes the unidentified rows at addr and returns
+// their IDs, for EventDeviceRemoved after the lock. Caller holds m.mu.
+func (m *Devices) dropUnidentifiedLocked(addr string) []string {
+	var stale []string
+	for id, o := range m.devs {
+		if unidentified(id) && o.conn == nil && o.dev.Address() == addr {
+			delete(m.devs, id)
+			stale = append(stale, id)
+		}
+	}
+	if len(stale) > 0 {
+		m.dirty = true
+	}
+	return stale
 }
 
 // retryErrorsLoop retries failed devices now and then every errorsRetryEvery.

@@ -410,6 +410,23 @@ func TestUnidentifiedRowLeavesWhenIdentified(t *testing.T) {
 	}
 }
 
+// A listed device restarts (a firmware update) and announces itself under a name
+// without a MAC before it answers: no unidentified row appears next to it.
+func TestNoUnidentifiedRowNextToAKnownDevice(t *testing.T) {
+	m, _, ctx := newService(t, nil)
+	d, addr := startSimDev(t, fixtureDir(t, "gen2/Plus1", nil), nil)
+	m.handle(ctx, addr, "shellyplus1-aabbcc000001", true)
+	waitDevice(t, m, "AABBCC000001", online)
+	d.SetDown(true)
+	m.handle(ctx, addr, "ShellyTestPlug", true)
+	if x, ok := m.Get("addr:" + addr); ok {
+		t.Fatalf("unidentified row next to the known device: %+v", x)
+	}
+	if n := len(m.List()); n != 1 {
+		t.Fatalf("%d rows, want 1", n)
+	}
+}
+
 // After a start in an mDNS mode the UI is told how long archived devices are still
 // looked for: discovery, then their last address with Auto reload; offline not at all.
 func TestScanLookingUntil(t *testing.T) {
