@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Checklist actions (eco, LED, logs, access point, roaming, extender, automatic firmware
+  update) first ask for confirmation, naming the change and the devices; while one runs the
+  action buttons wait with a spinner, and a message gives the result ("Access point off: 2 ok,
+  0 failed"). Before, a click showed nothing, so a second click sent the same change again.
+
 ### Fixed
 - A device that restarts (for example after a firmware update) and announces itself under a
   name without its MAC no longer shows up twice: no unidentified *Generic* row in error is

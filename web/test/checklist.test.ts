@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ChecklistRow } from '../src/api';
-import { cellView, editable, HAS, isG1, sameBoolean, sameObject, sameStringOrInt } from '../src/checklistlogic';
+import { actionWords, cellView, editable, HAS, isG1, sameBoolean, sameObject, sameStringOrInt } from '../src/checklistlogic';
 import { whyDisabled } from '../src/why';
 
 const row = (id: string, gen: string, extra: Partial<ChecklistRow> = {}): ChecklistRow => ({
@@ -43,4 +43,15 @@ test('why a checklist action is disabled', () => {
   assert.deepEqual(whyDisabled([r('1', true), r('1', true)], false, HAS.ble!, true), { key: 'why.one' });
   assert.deepEqual(whyDisabled([r('1', true), r('2', null), r('3', null)], false, HAS.led!), { key: 'why.missing', n: 2 });
   assert.deepEqual(whyDisabled([r('1', true), r('1', false)], false, HAS.led!), { key: 'why.differ' });
+});
+
+test('an action is named for its confirmation and result (roadmap 3.1)', () => {
+  assert.deepEqual(actionWords('ap', false), { what: 'chk.what.ap', state: 'chk.state.off' });
+  assert.deepEqual(actionWords('eco', true), { what: 'chk.what.eco', state: 'chk.state.on' });
+  // The LED value is the column "LED off": true switches the LED off.
+  assert.deepEqual(actionWords('led', true), { what: 'chk.what.led', state: 'chk.state.off' });
+  assert.deepEqual(actionWords('logs', true, 'mqtt'), { what: 'chk.what.mqtt', state: 'chk.state.on' });
+  assert.deepEqual(actionWords('logs', false), { what: 'chk.what.logs', state: 'chk.state.off' });
+  assert.deepEqual(actionWords('autofw', true, 'beta'), { what: 'chk.what.autoFW', state: 'chk.state.beta' });
+  assert.deepEqual(actionWords('autofw', false, 'none'), { what: 'chk.what.autoFW', state: 'chk.state.off' });
 });

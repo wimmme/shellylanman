@@ -159,7 +159,7 @@ use; do it only if it is a small step, otherwise leave it.
 (The integration's `categories` for Home Assistant 2026.11 shipped in integration 1.0.0 on
 2026-11-05.)
 
-### 3.1 Checklist actions give no feedback (Wim, 2026-12-27)
+### 3.1 ~~Checklist actions give no feedback~~ (Wim, 2026-12-27) — done 2026-12-27 (DECISIONS P40-1)
 
 Two devices selected on the checklist, then **AP** (switch the access point off): nothing
 visible happened, so Wim clicked again and again. The log shows it worked the first time and

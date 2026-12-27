@@ -7,7 +7,7 @@
 // access point, roaming, Wi-Fi, range extender, scripts and automatic
 // firmware update, with actions to change them.
 import { configApi, devicesApi, type BLEItem, type ChecklistRow, type Device } from '../api';
-import { cellView, editable, FALSE, HAS, isBLU, isG1, isG2, sameBoolean, sameObject, sameStringOrInt, type Col } from '../checklistlogic';
+import { actionWords, cellView, editable, FALSE, HAS, isBLU, isG1, isG2, sameBoolean, sameObject, sameStringOrInt, type Col } from '../checklistlogic';
 import { manyAtOnce, openPages } from '../weblinks';
 import { tooltip, whyDisabled } from '../why';
 import { addressText, allDevices, loadDevices, onDevicesChanged, statusMarks } from '../devices';
@@ -97,14 +97,26 @@ export const checklistPage: Page = {
     const sel = (): ChecklistRow[] => rows.filter((r) => selected.has(r.id));
     const devOf = (id: string): Device | undefined => allDevices().find((d) => d.id === id);
 
+    // The action that is running: its button shows a spinner and every action
+    // waits, so a second click cannot send the same change again (roadmap 3.1).
+    let busy: string | null = null;
     const run = async (action: string, value: boolean, mode?: string, only?: ChecklistRow[]): Promise<void> => {
       const targets = only ?? sel();
-      if (!targets.length) return;
+      if (!targets.length || busy) return;
+      const w = actionWords(action, value, mode);
+      const what = t(w.what), state = t(w.state);
+      const names = targets.slice(0, 5).map((r) => r.host).join(', ') + (targets.length > 5 ? ', …' : '');
+      if (!(await confirmDialog(what, t('chk.confirm', { what, state, n: targets.length, names }), t('chk.confirmGo'), false))) return;
+      busy = action;
+      draw();
       try {
         const res = await configApi.checklistAction(targets.map((r) => r.id), action, value, mode);
         for (const nr of res.rows) { const i = rows.findIndex((r) => r.id === nr.id); if (i >= 0) rows[i] = nr; }
-        if (res.errors.length) openModal(t('chk.errors'), h('ul', {}, ...res.errors.map((e) => h('li', {}, `${e.name} - ${e.message ?? ''}`))), [{ label: t('common.close') }]);
+        const fail = res.errors.length;
+        toast(t('chk.done', { what, state, ok: targets.length - fail, fail }), fail ? 'error' : 'info');
+        if (fail) openModal(t('chk.errors'), h('ul', {}, ...res.errors.map((e) => h('li', {}, `${e.name} - ${e.message ?? ''}`))), [{ label: t('common.close') }]);
       } catch (e) { toast(e instanceof Error ? e.message : String(e)); }
+      busy = null;
       draw();
     };
     // Rows appear at once with name and status and are filled in as each
@@ -186,7 +198,9 @@ export const checklistPage: Page = {
     const draw = (): void => {
       const acts = actions();
       const button = (a: (typeof acts)[number]): HTMLElement => {
-        const b = h('button', { class: a.key === 'web' && manyAtOnce() ? 'btn ext' : 'btn', disabled: !a.enabled }, t(a.label), a.menu ? ' ▾' : '');
+        const running = busy !== null && (a.key === busy || (a.key === 'autoFW' && busy === 'autofw'));
+        const b = h('button', { class: a.key === 'web' && manyAtOnce() ? 'btn ext' : 'btn', disabled: !a.enabled || (busy !== null && a.key !== 'web'), 'aria-busy': running ? 'true' : undefined },
+          t(a.label), a.menu ? ' ▾' : '', running ? busySpinner() : null);
         b.addEventListener('click', (e) => {
           if (a.menu) { const r = b.getBoundingClientRect(); menu(a.menu.map((m) => ({ label: t(m.label), run: m.run })), r.left, r.bottom); e.stopPropagation(); } else a.run?.();
         });

@@ -911,3 +911,13 @@ retry (every 2 min) identified the plug, which with a flaky Wi-Fi took long.
 | # | Decision | Why |
 |---|---|---|
 | P39-1 | **An unidentified row is not added at an address where an identified device is listed** (one ShellyLanMan talks to: online, offline, login, searching; not a stored ghost). Rows already there leave when any identified device, also an unknown model (*Generic G2*), is created at that address | the address is that device; the row only stood in error next to it. Accepted (Wim): another, unidentifiable Shelly that takes the IP of a listed device that is away is not shown as an error row |
+
+## 50. Feedback on checklist actions (2026-12-27, Wim: "je mag dat al bouwen"; roadmap 3.1)
+
+Two devices ticked, then **AP**: the page showed nothing while the request ran, so Wim clicked
+again; each click still used the table as drawn before and sent the same change (11 times in the
+log, every one `result=ok`).
+
+| # | Decision | Why |
+|---|---|---|
+| P40-1 | **Every checklist action that writes asks first**: the dialog names the setting, the new state and the devices (up to five names); Cancel sends nothing. **While it runs** every action button waits (Web UI stays) and the clicked one shows a spinner; afterwards a toast gives the result (`ok` and `failed` counts), and failures still open the error list | Wim: confirmation and feedback; the wait also stops the repeated requests. ShellyScanner's toolbar acts without asking; ShellyLanMan's own |

@@ -4,6 +4,7 @@
 //
 // The pure parts of the checklist page, testable without a DOM.
 import type { Cell, ChecklistRow } from './api';
+import type { Key } from './i18n';
 
 export type Col = 'eco' | 'led' | 'logs' | 'ble' | 'ap' | 'roaming' | 'wifi1' | 'wifi2' | 'extender' | 'scripts' | 'autoFW';
 
@@ -75,3 +76,20 @@ export const HAS: Record<string, (r: ChecklistRow) => boolean> = {
   extender: (r) => known(r.extender),
   autoFW: (r) => known(r.autoFW),
 };
+
+// ---- the words of an action, for its confirmation and result (ShellyLanMan's own, roadmap 3.1) ----
+
+/**
+ * What a checklist action changes and to what, as catalogue keys: "Access point" + "off".
+ * The LED action's value is the column's "LED off" (Gen1 led_status_disable), so true reads "off".
+ */
+export function actionWords(action: string, value: boolean, mode?: string): { what: Key; state: Key } {
+  const onOff = (on: boolean): Key => (on ? 'chk.state.on' : 'chk.state.off');
+  switch (action) {
+    case 'led': return { what: 'chk.what.led', state: onOff(!value) };
+    case 'logs': return { what: mode === 'socket' ? 'chk.what.socket' : mode === 'mqtt' ? 'chk.what.mqtt' : 'chk.what.logs', state: onOff(value) };
+    case 'autofw': return { what: 'chk.what.autoFW', state: mode === 'stable' ? 'chk.state.stable' : mode === 'beta' ? 'chk.state.beta' : 'chk.state.off' };
+    case 'eco': case 'ap': case 'roaming': case 'extender': return { what: `chk.what.${action}` as Key, state: onOff(value) };
+    default: return { what: 'chk.actionsLabel', state: onOff(value) };
+  }
+}
