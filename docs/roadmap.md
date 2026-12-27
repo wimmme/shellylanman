@@ -156,8 +156,24 @@ use; do it only if it is a small step, otherwise leave it.
 
 ## 3. Small things for the next release
 
-Nothing at the moment. (The integration's `categories` for Home Assistant 2026.11 shipped in
-integration 1.0.0 on 2026-11-05.)
+(The integration's `categories` for Home Assistant 2026.11 shipped in integration 1.0.0 on
+2026-11-05.)
+
+### 3.1 Checklist actions give no feedback (Wim, 2026-12-27)
+
+Two devices selected on the checklist, then **AP** (switch the access point off): nothing
+visible happened, so Wim clicked again and again. The log shows it worked the first time and
+then 10 more times (`checklist.ap … value=false result=ok`, 01:21:27–01:21:40, both devices).
+
+- Cause (`web/src/pages/checklist.ts`, `run`): no busy state (the button stays clickable while
+  the request runs), no confirmation, and on success no message; only errors open a modal.
+- Every click sent `value=false`: the rows returned after the action still showed the AP as on,
+  so the button kept offering "off". To check: does the device report the change only later,
+  or does the answer re-read too early?
+- Proposal (to agree with Wim): a confirmation that names the action and the devices ("Switch the
+  access point off on 2 devices?"), the button disabled with a spinner while it runs, then a
+  toast with the result ("Access point off: 2 ok, 0 failed"). For every checklist action, not
+  only AP. All 9 catalogues.
 
 ## 4. Before v1.0.0
 
