@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.3] - 2027-01-02
+
+A backup no longer counts as complete when the device drops off line halfway, and checklist
+actions ask for confirmation and show their result. A device that restarts no longer shows up
+twice.
+
 ### Changed
 - Checklist actions (eco, LED, logs, access point, roaming, extender, automatic firmware
   update) first ask for confirmation, naming the change and the devices; while one runs the
