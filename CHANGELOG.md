@@ -12,6 +12,9 @@ versions follow [Semantic Versioning](https://semver.org/).
   0 failed"). Before, a click showed nothing, so a second click sent the same change again.
 
 ### Fixed
+- A backup no longer succeeds when the device drops off line while its schedules, KVS, scripts
+  or virtual components (BTHome sensors, zones, …) are read: before, the file was saved as
+  complete without them. A model that lacks one of these still gets a backup.
 - A device that restarts (for example after a firmware update) and announces itself under a
   name without its MAC no longer shows up twice: no unidentified *Generic* row in error is
   added at the address of a device that is already listed.

@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/wimmme/shellylanman/internal/ojson"
+	"github.com/wimmme/shellylanman/internal/shelly"
 )
 
 // Files is a backup's content: entry name → JSON. A script "x.mjs" is kept
@@ -107,6 +108,20 @@ func (d *Device) section(ctx context.Context, z *zipWriter, path, arrayKey, name
 	return v, z.addJSON(name, v)
 }
 
+// optional: a section not every model has. The device's refusal (a missing
+// method) leaves it out; the device going off line fails the backup, or the
+// file would be saved as complete without it.
+func (d *Device) optional(ctx context.Context, z *zipWriter, path, arrayKey, name string) (*ojson.Value, error) {
+	v, err := d.section(ctx, z, path, arrayKey, name)
+	if err != nil {
+		if shelly.IsOffline(err) {
+			return nil, err
+		}
+		return nil, nil
+	}
+	return v, nil
+}
+
 // FileName: BackupAction.defFileName — the host name with anything but
 // letters, digits, '_' and '-' replaced by '_'.
 func FileName(hostname string) string {
@@ -153,13 +168,22 @@ func backupG2(ctx context.Context, d *Device) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, _ = d.section(ctx, z, "/rpc/Schedule.List", "", "Schedule.List.json") // unmanaged battery devices have none
+	if _, err := d.optional(ctx, z, "/rpc/Schedule.List", "", "Schedule.List.json"); err != nil { // unmanaged battery devices have none
+		return nil, err
+	}
 	if _, err := d.section(ctx, z, "/rpc/Webhook.List", "", "Webhook.List.json"); err != nil {
 		return nil, err
 	}
-	_, _ = d.section(ctx, z, "/rpc/KVS.GetMany", "items", "KVS.GetMany.json")                                          // not on every model
-	scripts, _ := d.section(ctx, z, "/rpc/Script.List", "", "Script.List.json")                                        // not on every model
-	_, _ = d.section(ctx, z, "/rpc/Shelly.GetComponents?dynamic_only=true", "components", "Shelly.GetComponents.json") // Pro, Gen3+
+	if _, err := d.optional(ctx, z, "/rpc/KVS.GetMany", "items", "KVS.GetMany.json"); err != nil { // not on every model
+		return nil, err
+	}
+	scripts, err := d.optional(ctx, z, "/rpc/Script.List", "", "Script.List.json") // not on every model
+	if err != nil {
+		return nil, err
+	}
+	if _, err := d.optional(ctx, z, "/rpc/Shelly.GetComponents?dynamic_only=true", "components", "Shelly.GetComponents.json"); err != nil { // Pro, Gen3+
+		return nil, err
+	}
 	if config.Path("sys", "device", "addon_type").Str("") == addonSensor {
 		if _, err := d.section(ctx, z, "/rpc/SensorAddon.GetPeripherals", "", peripheralsFile); err != nil {
 			return nil, err
