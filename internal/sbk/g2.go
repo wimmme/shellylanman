@@ -547,8 +547,8 @@ var g2Table = map[string]g2Model{
 	"S4NL-0A12EUF": plain(steps{input(0), ledstrip}), "S4NL-0A11EUM": plain(append(inputs(3), ledstrip)),
 	"S4NL-0A11EUH": plain(append(inputs(3), ledstrip)), "S4NL-0A11EUT": plain(append(inputs(3), ledstrip)),
 	"S4NL-0A11EUB": plain(append(inputs(3), ledstrip)),
-	// IR Controller: its settings only; the learned remotes and codes are in the backup but, as in 1.3.5 beta, not restored.
-	"S4CC-0D1XX1WW1": plain(steps{ui("IR.SetConfig", "ir", true)}),
+	// IR Controller: its settings and its UI settings; the learned remotes and codes are in the backup but, as in 1.3.5 beta, not restored.
+	"S4CC-0D1XX1WW1": plain(steps{ui("IR.SetConfig", "ir", true), ui("IR_UI.SetConfig", "ir_ui", true)}),
 }
 
 // ---- Wall Display --------------------------------------------------------------------

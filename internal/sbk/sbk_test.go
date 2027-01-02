@@ -361,17 +361,17 @@ func TestRestoreSysUIDataAndRPCUDP(t *testing.T) {
 	}
 }
 
-// ShellyScanner 1.3.5 beta: the Nolu lights restore their inputs and LED strip, the IR Controller its IR settings.
+// ShellyScanner 1.3.5 beta: the Nolu lights restore their inputs and LED strip, the IR Controller its IR and IR UI settings.
 func TestRestoreNoluAndIR(t *testing.T) {
 	ctx := context.Background()
-	cfg := ojson.MustParse(`{"input:0":{"id":0,"name":"i0"},"input:1":{"id":1,"name":"i1"},"input:2":{"id":2,"name":"i2"},"ledstrip:0":{"id":0,"name":"strip","effects":"solid"},"ir":{"x":1}}`)
+	cfg := ojson.MustParse(`{"input:0":{"id":0,"name":"i0"},"input:1":{"id":1,"name":"i1"},"input:2":{"id":2,"name":"i2"},"ledstrip:0":{"id":0,"name":"strip","effects":"solid"},"ir":{"x":1},"ir_ui":{"y":2}}`)
 	in := func(n string) string { return `RPC Input.SetConfig {"id":` + n + `,"config":{"name":"i` + n + `"}}` }
 	strip := `RPC LedStrip.SetConfig {"id":0,"config":{"name":"strip","effects":"solid"}}`
 	three := []string{in("0"), in("1"), in("2"), strip}
 	for id, want := range map[string][]string{
 		"S4NL-0A12EUF": {in("0"), strip},
 		"S4NL-0A11EUM": three, "S4NL-0A11EUH": three, "S4NL-0A11EUT": three, "S4NL-0A11EUB": three,
-		"S4CC-0D1XX1WW1": {`RPC IR.SetConfig {"config":{"x":1}}`},
+		"S4CC-0D1XX1WW1": {`RPC IR.SetConfig {"config":{"x":1}}`, `RPC IR_UI.SetConfig {"config":{"y":2}}`},
 	} {
 		s, d := plus1(t, nil)
 		d.TypeID = id

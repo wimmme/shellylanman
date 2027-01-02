@@ -12,6 +12,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   0 failed"). Before, a click showed nothing, so a second click sent the same change again.
 - Scheduler: LED strips (Shelly Nolu) get action hints (on, off, toggle, solid red), as in
   ShellyScanner 1.3.5 beta.
+- Restoring a Shelly IR Controller also restores its IR UI settings, when the backup has them
+  (ShellyScanner 1.3.5 beta).
 
 ### Fixed
 - A backup no longer succeeds when the device drops off line while its schedules, KVS, scripts
