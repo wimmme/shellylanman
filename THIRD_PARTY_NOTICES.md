@@ -199,7 +199,7 @@ Bundled into a separate file loaded only by the Charts page.
 
 | Package | Version | Licence | Copyright |
 |---|---|---|---|
-| `chart.js` | 4.6.2 | MIT | (c) 2014-2024 Chart.js Contributors |
+| `chart.js` | 4.6.4 | MIT | (c) 2014-2024 Chart.js Contributors |
 | `@kurkle/color` | 0.6.6 | MIT | (c) 2018-2024 Jukka Kurkela |
 | `chartjs-plugin-zoom` | 3.0.2 | MIT | (c) 2013-present chartjs-plugin-zoom contributors |
 

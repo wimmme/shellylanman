@@ -14,6 +14,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   ShellyScanner 1.3.5 beta.
 - Restoring a Shelly IR Controller also restores its IR UI settings, when the backup has them
   (ShellyScanner 1.3.5 beta).
+- Chart.js 4.6.4 (was 4.6.2) on the Charts page.
 
 ### Fixed
 - A backup no longer succeeds when the device drops off line while its schedules, KVS, scripts
