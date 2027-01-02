@@ -10,6 +10,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   update) first ask for confirmation, naming the change and the devices; while one runs the
   action buttons wait with a spinner, and a message gives the result ("Access point off: 2 ok,
   0 failed"). Before, a click showed nothing, so a second click sent the same change again.
+- Scheduler: LED strips (Shelly Nolu) get action hints (on, off, toggle, solid red), as in
+  ShellyScanner 1.3.5 beta.
 
 ### Fixed
 - A backup no longer succeeds when the device drops off line while its schedules, KVS, scripts

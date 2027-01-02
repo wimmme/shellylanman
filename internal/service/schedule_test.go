@@ -11,7 +11,7 @@ func TestDeviceRPCAndHints(t *testing.T) {
 	g2 := plus1(t, m, ctx, map[string]string{
 		"rpc_Schedule.List.json":        `{"jobs":[{"id":1,"enable":true,"timespec":"0 0 7 * * 1,2,3,4,5","calls":[{"method":"switch.set","params":{"id":0,"on":true}}]}],"rev":3}`,
 		"rpc_Schedule.Create.json":      `{"id":2,"rev":4}`,
-		"rpc_Shelly.GetComponents.json": `{"components":[{"key":"switch:0","config":{"id":0,"name":"Pump"}},{"key":"cover:0","config":{"id":0,"name":null,"slat":{"enable":true}}},{"key":"sys","config":{}}],"offset":0,"total":3}`,
+		"rpc_Shelly.GetComponents.json": `{"components":[{"key":"switch:0","config":{"id":0,"name":"Pump"}},{"key":"cover:0","config":{"id":0,"name":null,"slat":{"enable":true}}},{"key":"ledstrip:0","config":{"id":0,"name":null}},{"key":"sys","config":{}}],"offset":0,"total":4}`,
 	}, nil)
 	const id = "AABBCC000002"
 	res, err := m.DeviceRPC(ctx, id, "Schedule.List", nil)
@@ -26,7 +26,8 @@ func TestDeviceRPCAndHints(t *testing.T) {
 		t.Fatalf("no method: %v", err)
 	}
 	hints, err := m.ScheduleHints(ctx, id)
-	if err != nil || len(hints) != 3+5 || hints[0].Name != "Pump - On" || hints[0].Params != `"id":0,"on":true` || hints[7].Name != "cover:0 - Go 50%, Slat 50%" {
+	if err != nil || len(hints) != 3+5+4 || hints[0].Name != "Pump - On" || hints[0].Params != `"id":0,"on":true` || hints[7].Name != "cover:0 - Go 50%, Slat 50%" ||
+		hints[11].Name != "ledstrip:0 - On, Solid, red" || hints[11].Method != "LedStrip.Set" || hints[11].Params != `"id":0,"on":true,"effect":"solid","rgb":[255,0,0]` {
 		t.Fatalf("hints %+v %v", hints, err)
 	}
 }

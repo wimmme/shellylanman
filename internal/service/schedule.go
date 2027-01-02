@@ -57,7 +57,7 @@ type MethodHint struct {
 }
 
 // ScheduleHints: MethodHints.generate — actions for the device's switches,
-// covers, lights, RGB(W), CCT, RGBCCT, cameras and XT1 thermostat components.
+// covers, lights, RGB(W), CCT, RGBCCT, LED strips, cameras and XT1 thermostat components.
 func (m *Devices) ScheduleHints(ctx context.Context, id string) ([]MethodHint, error) {
 	c, d, err := m.g2conn(id)
 	if err != nil {
@@ -143,6 +143,11 @@ func (m *Devices) ScheduleHints(ctx context.Context, id string) ([]MethodHint, e
 			add(base, "To RGB", "RGBCCT.Set", sid+`,"mode":"rgb"`)
 			add(base, "On, red", "RGBCCT.Set", sid+`,"mode":"rgb","on":true,"rgb":[255,0,0]`)
 			add(base, "On, 4000K", "RGBCCT.Set", sid+`,"mode":"cct","on":true,"ct":4000`)
+		case "ledstrip":
+			add(base, "On", "LedStrip.Set", sid+`,"on":true`)
+			add(base, "Off", "LedStrip.Set", sid+`,"on":false`)
+			add(base, "Toggle", "LedStrip.Toggle", sid)
+			add(base, "On, Solid, red", "LedStrip.Set", sid+`,"on":true,"effect":"solid","rgb":[255,0,0]`)
 		case "camera":
 			add(base, "Capture image", "Camera.CaptureImage", sid)
 			add(base, "Start recording", "Camera.StartRecording", sid)
